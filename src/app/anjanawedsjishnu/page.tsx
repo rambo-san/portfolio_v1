@@ -317,10 +317,10 @@ export default function WeddingPage() {
               transition={{ delay: 0.2, duration: 1.2, ease: 'easeOut' }}
             >
               <div
-                className="relative -ml-3 sm:ml-0 lg:ml-6 xl:ml-8 w-[450px] sm:w-[540px] md:w-[640px] lg:w-[820px] xl:w-[940px] 2xl:w-[1040px] h-[88svh] sm:h-[92svh] md:h-[96svh] lg:h-[98dvh] xl:h-[100dvh] transform-gpu"
+                className="relative -ml-8 sm:ml-0 lg:ml-6 xl:ml-8 w-[760px] sm:w-[840px] md:w-[900px] lg:w-[820px] xl:w-[940px] 2xl:w-[1040px] h-[104svh] sm:h-[105svh] md:h-[105svh] lg:h-[98dvh] xl:h-[100dvh] transform-gpu rotate-[3deg] origin-bottom"
                 style={{
-                  maskImage: 'linear-gradient(to bottom, black 84%, transparent 100%)',
-                  WebkitMaskImage: 'linear-gradient(to bottom, black 84%, transparent 100%)',
+                  maskImage: 'linear-gradient(to bottom, black 86%, transparent 100%)',
+                  WebkitMaskImage: 'linear-gradient(to bottom, black 86%, transparent 100%)',
                 }}
               >
                 <Image
