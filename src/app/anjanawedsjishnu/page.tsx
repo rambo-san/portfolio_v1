@@ -311,31 +311,31 @@ export default function WeddingPage() {
 
             {/* Layer 3: Extra Large Couple Cutout in Background (Anchored to bottom) */}
             <motion.div
-              className="absolute inset-x-0 bottom-0 z-[3] pointer-events-none flex justify-center lg:justify-start pl-6 sm:pl-10 lg:pl-14 xl:pl-24 2xl:pl-32 items-end overflow-hidden"
+              className="absolute inset-x-0 bottom-0 z-[3] pointer-events-none flex justify-center lg:justify-start pl-0 sm:pl-4 lg:pl-14 xl:pl-24 2xl:pl-32 items-end overflow-hidden"
               initial={{ opacity: 0, y: 30 }}
               animate={loaded ? { opacity: 1, y: 0 } : {}}
               transition={{ delay: 0.2, duration: 1.2, ease: 'easeOut' }}
             >
               <div
-                className="relative ml-2 sm:ml-4 lg:ml-6 xl:ml-8 w-[380px] sm:w-[500px] md:w-[620px] lg:w-[820px] xl:w-[940px] 2xl:w-[1040px] h-[82svh] sm:h-[88svh] md:h-[94svh] lg:h-[98dvh] xl:h-[100dvh] transform-gpu"
+                className="relative -ml-3 sm:ml-0 lg:ml-6 xl:ml-8 w-[450px] sm:w-[540px] md:w-[640px] lg:w-[820px] xl:w-[940px] 2xl:w-[1040px] h-[88svh] sm:h-[92svh] md:h-[96svh] lg:h-[98dvh] xl:h-[100dvh] transform-gpu"
                 style={{
-                  maskImage: 'linear-gradient(to bottom, black 82%, transparent 100%)',
-                  WebkitMaskImage: 'linear-gradient(to bottom, black 82%, transparent 100%)',
+                  maskImage: 'linear-gradient(to bottom, black 84%, transparent 100%)',
+                  WebkitMaskImage: 'linear-gradient(to bottom, black 84%, transparent 100%)',
                 }}
               >
-              <Image
-                src="/wedding/hero_cutout.png"
-                alt="Anjana and Jishnu"
-                fill
-                priority
-                className="object-contain object-bottom"
-                sizes="(max-width: 1024px) 100vw, 1040px"
-              />
-            </div>
-          </motion.div>
+                <Image
+                  src="/wedding/hero_cutout.png"
+                  alt="Anjana and Jishnu"
+                  fill
+                  priority
+                  className="object-contain object-bottom"
+                  sizes="(max-width: 1024px) 100vw, 1040px"
+                />
+              </div>
+            </motion.div>
 
-          {/* Layer 4: Foreground Royal Typography & Sleek Countdown Overlay */}
-          <div className="relative z-[4] w-full h-full max-w-7xl mx-auto flex flex-col justify-between items-center lg:items-end pt-20 sm:pt-24 lg:pt-20 pb-8 sm:pb-12 lg:pb-8 px-4 sm:px-8 lg:px-12 xl:px-16 pointer-events-none">
+            {/* Layer 4: Foreground Royal Typography & Sleek Countdown Overlay */}
+            <div className="relative z-[4] w-full h-full max-w-7xl mx-auto flex flex-col justify-between items-center lg:items-end pt-28 sm:pt-32 lg:pt-20 pb-6 sm:pb-10 lg:pb-8 px-4 sm:px-8 lg:px-12 xl:px-16 pointer-events-none">
             
             {/* Desktop spacer for vertical balance */}
             <div className="hidden lg:block h-10" />
