@@ -32,10 +32,7 @@ export function VenueSection({
 
   const handleCopy = async () => {
     try {
-      const url =
-        typeof window !== 'undefined'
-          ? window.location.href
-          : 'https://ramboz.in/anjanawedsjishnu';
+      const url = 'https://anjanawedsjishnu.ramboz.in';
       await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
@@ -45,10 +42,7 @@ export function VenueSection({
   };
 
   const handleWhatsApp = () => {
-    const url =
-      typeof window !== 'undefined'
-        ? window.location.href
-        : 'https://ramboz.in/anjanawedsjishnu';
+    const url = 'https://anjanawedsjishnu.ramboz.in';
     const msg = `Wedding Invitation: Anjana & Jishnu\n\nSunday, 13 September 2026\nSubha Muhurtham: 11:51 AM - 12:10 PM\n\nView Digital Invitation: ${url}\n\nVenue: ${name}\nGoogle Maps: ${mapsUrl}`;
 
     window.open(

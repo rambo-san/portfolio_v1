@@ -37,7 +37,7 @@ const anekMalayalam = Anek_Malayalam({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://ramboz.in'),
+  metadataBase: new URL('https://anjanawedsjishnu.ramboz.in'),
   title: 'Anjana & Jishnu — Wedding Invitation | 13 September 2026',
   description:
     'With the divine blessings of the Almighty and our families, we warmly invite you to celebrate the auspicious wedding of Anjana and Jishnu on Sunday, 13th September 2026.',
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     title: 'Anjana & Jishnu — Wedding Invitation',
     description:
       'We cordially invite you to grace the auspicious wedding ceremony. Subha Muhurtham: 11:51 AM to 12:10 PM, Sunday 13 September 2026.',
-    url: 'https://ramboz.in/anjanawedsjishnu',
+    url: 'https://anjanawedsjishnu.ramboz.in',
     siteName: 'Anjana & Jishnu',
     images: [
       {
