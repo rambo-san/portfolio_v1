@@ -1,21 +1,27 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { useSiteConfig } from '@/context/SiteConfigContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
 /**
  * LoadingScreen
- * A minimalist, robust loading screen.
- * - Solid grainy white background.
- * - Perfectly centered loader.
- * - Minimum 2s duration.
+ * A minimalist, robust loading screen for the main portfolio.
+ * - Skipped on wedding invitation route/subdomain.
  */
 export function LoadingScreen() {
+    const pathname = usePathname();
     const { config, loading: configLoading } = useSiteConfig();
     const [mounted, setMounted] = useState(false);
     const [show, setShow] = useState(true);
     const [minDurationPassed, setMinDurationPassed] = useState(false);
+
+    const isWeddingRoute = pathname?.includes('/anjanawedsjishnu') ||
+        (typeof window !== 'undefined' && (
+            window.location.pathname.includes('/anjanawedsjishnu') ||
+            window.location.hostname.includes('anjanawedsjishnu')
+        ));
 
     useEffect(() => {
         setMounted(true);
@@ -25,6 +31,10 @@ export function LoadingScreen() {
         }, 2000);
         return () => clearTimeout(timer);
     }, []);
+
+    if (isWeddingRoute) {
+        return null;
+    }
 
     useEffect(() => {
         if (mounted && !configLoading && minDurationPassed) {

@@ -11,8 +11,8 @@ service cloud.firestore {
     }
     
     // Helper function to check if user owns the document
-    function isOwner(oderId) {
-      return isAuthenticated() && request.auth.uid == oderId;
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
     }
     
     // Helper function to get user's role
@@ -33,15 +33,15 @@ service cloud.firestore {
     }
     
     // ==================== USERS ====================
-    match /users/{oderId} {
+    match /users/{userId} {
       // Anyone can read user profiles (for leaderboards)
       allow read: if true;
       
       // Users can create their own profile
-      allow create: if isOwner(oderId);
+      allow create: if isOwner(userId);
       
       // Users can update their own profile, but not their role (unless admin)
-      allow update: if isOwner(oderId) && (
+      allow update: if isOwner(userId) && (
         !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']) || isAdmin()
       );
       
@@ -51,7 +51,7 @@ service cloud.firestore {
       // User's achievements subcollection
       match /achievements/{achievementId} {
         allow read: if true;
-        allow write: if isOwner(oderId) || isAdmin();
+        allow write: if isOwner(userId) || isAdmin();
       }
     }
     
@@ -59,11 +59,11 @@ service cloud.firestore {
     match /gameSessions/{sessionId} {
       // Users can read their own sessions, admins can read all
       allow read: if isAuthenticated() && (
-        resource.data.oderId == request.auth.uid || isAdmin()
+        resource.data.userId == request.auth.uid || isAdmin()
       );
       
       // Users can create sessions for themselves
-      allow create: if isAuthenticated() && request.resource.data.oderId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
       
       // Sessions cannot be updated or deleted (immutable history)
       allow update, delete: if isAdmin();
@@ -75,8 +75,8 @@ service cloud.firestore {
       allow read: if true;
       
       // Authenticated users can create/update their own entries
-      allow create: if isAuthenticated() && request.resource.data.oderId == request.auth.uid;
-      allow update: if isAuthenticated() && resource.data.oderId == request.auth.uid && (
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid && (
         // Only allow score updates if new score is higher
         request.resource.data.score >= resource.data.score
       );
@@ -92,7 +92,35 @@ service cloud.firestore {
     }
     
     // ==================== GAMES CONFIG ====================
-    match /games/{gameId} {
+    match /gameConfigs/{gameId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ==================== PORTFOLIO CONTENT ====================
+    // These collections were missing from the rules but used in siteConfig.ts
+    
+    match /projects/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /experience/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /education/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /services/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /friends/{id} {
       allow read: if true;
       allow write: if isAdmin();
     }

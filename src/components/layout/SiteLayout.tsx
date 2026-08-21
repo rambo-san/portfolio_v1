@@ -20,13 +20,20 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
         setMounted(true);
     }, []);
 
-    // Defensive check for admin pages
-    const isAdmin = pathname?.includes('/admin') ||
-        (typeof window !== 'undefined' && window.location.pathname.includes('/admin'));
+    // Defensive check for admin, newui, and wedding invitation pages/subdomains
+    const isSpecialPage = pathname?.includes('/admin') ||
+        pathname?.includes('/newui') ||
+        pathname?.includes('/anjanawedsjishnu') ||
+        (typeof window !== 'undefined' && (
+            window.location.pathname.includes('/admin') ||
+            window.location.pathname.includes('/newui') ||
+            window.location.pathname.includes('/anjanawedsjishnu') ||
+            window.location.hostname.includes('anjanawedsjishnu')
+        ));
 
-    if (isAdmin) {
+    if (isSpecialPage) {
         return (
-            <div className="flex flex-col min-h-screen w-full bg-[#030712] relative z-[100]">
+            <div className="flex flex-col min-h-screen w-full bg-background relative z-[100]">
                 {children}
             </div>
         );
