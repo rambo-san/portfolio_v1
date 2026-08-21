@@ -309,15 +309,108 @@ export default function WeddingPage() {
               />
             </div>
 
-            {/* Layer 3: Extra Large Couple Cutout in Background (Anchored to bottom) */}
+            {/* Layer 3: Royal Typography (Behind Cutout) */}
+            <div className="absolute inset-x-0 top-0 z-[3] w-full max-w-7xl mx-auto flex justify-center lg:justify-end pt-20 sm:pt-24 lg:pt-0 px-4 sm:px-8 lg:px-12 xl:px-16 pointer-events-none lg:h-full">
+              <motion.div
+                className="w-full lg:w-auto lg:max-w-md xl:max-w-lg text-center space-y-1 sm:space-y-1.5 lg:space-y-3.5 lg:absolute lg:top-1/2 lg:-translate-y-1/2 lg:right-12 xl:right-20 2xl:right-24"
+              >
+                {/* Overline */}
+                <motion.p
+                  className="text-[9px] sm:text-xs uppercase font-semibold"
+                  style={{
+                    fontFamily: lang === 'ml' ? 'var(--font-gayathri), sans-serif' : 'var(--font-cinzel), serif',
+                    letterSpacing: lang === 'ml' ? '0.15em' : '0.35em',
+                    color: '#8C682A',
+                  }}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={loaded ? { opacity: 1, y: 0 } : {}}
+                  transition={{ delay: 0.5, duration: 0.8 }}
+                >
+                  {t.hero.theWeddingOf}
+                </motion.p>
+
+                {/* Names */}
+                <motion.h1
+                  className="space-y-0"
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={loaded ? { opacity: 1, y: 0 } : {}}
+                  transition={{ delay: 0.7, duration: 0.8 }}
+                >
+                  <span
+                    className="block text-3xl sm:text-4xl lg:text-5xl xl:text-6xl leading-none"
+                    style={{
+                      fontFamily: lang === 'ml' ? 'var(--font-gayathri), serif' : 'var(--font-cormorant), serif',
+                      fontWeight: lang === 'ml' ? '700' : '400',
+                      color: '#141211',
+                      letterSpacing: lang === 'ml' ? '0.02em' : '0.04em',
+                      textShadow: '0 1px 4px rgba(251,248,243,0.9), 0 2px 8px rgba(251,248,243,0.7)',
+                    }}
+                  >
+                    {t.hero.brideName}
+                  </span>
+                  <span
+                    className="block text-sm sm:text-lg lg:text-xl italic my-0.5"
+                    style={{
+                      fontFamily: lang === 'ml' ? 'var(--font-gayathri), serif' : 'var(--font-cormorant), serif',
+                      color: '#8C682A',
+                    }}
+                  >
+                    {t.hero.ampersand}
+                  </span>
+                  <span
+                    className="block text-3xl sm:text-4xl lg:text-5xl xl:text-6xl leading-none"
+                    style={{
+                      fontFamily: lang === 'ml' ? 'var(--font-gayathri), serif' : 'var(--font-cormorant), serif',
+                      fontWeight: lang === 'ml' ? '700' : '400',
+                      color: '#141211',
+                      letterSpacing: lang === 'ml' ? '0.02em' : '0.04em',
+                      textShadow: '0 1px 4px rgba(251,248,243,0.9), 0 2px 8px rgba(251,248,243,0.7)',
+                    }}
+                  >
+                    {t.hero.groomName}
+                  </span>
+                </motion.h1>
+
+                {/* Gold Rule */}
+                <div className="py-0.5">
+                  <div
+                    className="mx-auto"
+                    style={{
+                      width: '50px',
+                      height: '1.5px',
+                      background: 'linear-gradient(90deg, transparent, #8C682A, transparent)',
+                    }}
+                    aria-hidden="true"
+                  />
+                </div>
+
+                {/* Date */}
+                <motion.p
+                  className="text-xs sm:text-sm lg:text-base font-semibold max-w-md mx-auto"
+                  style={{
+                    fontFamily: lang === 'ml' ? 'var(--font-gayathri), sans-serif' : 'var(--font-cinzel), serif',
+                    color: '#8C682A',
+                    letterSpacing: lang === 'ml' ? '0.06em' : '0.12em',
+                    textShadow: '0 1px 3px rgba(251,248,243,0.9)',
+                  }}
+                  initial={{ opacity: 0 }}
+                  animate={loaded ? { opacity: 1 } : {}}
+                  transition={{ delay: 0.9, duration: 0.8 }}
+                >
+                  {t.hero.date}
+                </motion.p>
+              </motion.div>
+            </div>
+
+            {/* Layer 4: Extra Large Couple Cutout (In Front of Typography) */}
             <motion.div
-              className="absolute inset-x-0 bottom-0 z-[3] pointer-events-none flex justify-center lg:justify-start pl-0 sm:pl-4 lg:pl-14 xl:pl-24 2xl:pl-32 items-end overflow-hidden"
+              className="absolute inset-x-0 bottom-0 z-[4] pointer-events-none flex justify-center lg:justify-start pl-0 sm:pl-4 lg:pl-14 xl:pl-24 2xl:pl-32 items-end overflow-hidden"
               initial={{ opacity: 0, y: 30 }}
               animate={loaded ? { opacity: 1, y: 0 } : {}}
               transition={{ delay: 0.2, duration: 1.2, ease: 'easeOut' }}
             >
               <div
-                className="relative -ml-10 sm:ml-0 lg:ml-6 xl:ml-8 w-[880px] sm:w-[940px] md:w-[980px] lg:w-[820px] xl:w-[940px] 2xl:w-[1040px] h-[112svh] sm:h-[114svh] md:h-[114svh] lg:h-[98dvh] xl:h-[100dvh] transform-gpu rotate-[3deg] origin-bottom"
+                className="relative -ml-6 sm:ml-0 lg:ml-6 xl:ml-8 w-[680px] sm:w-[760px] md:w-[840px] lg:w-[820px] xl:w-[940px] 2xl:w-[1040px] h-[90svh] sm:h-[94svh] md:h-[98svh] lg:h-[98dvh] xl:h-[100dvh] transform-gpu rotate-[2.5deg] origin-bottom"
                 style={{
                   maskImage: 'linear-gradient(to bottom, black 86%, transparent 100%)',
                   WebkitMaskImage: 'linear-gradient(to bottom, black 86%, transparent 100%)',
@@ -334,122 +427,25 @@ export default function WeddingPage() {
               </div>
             </motion.div>
 
-            {/* Layer 4: Foreground Royal Typography & Sleek Countdown Overlay */}
-            <div className="relative z-[4] w-full h-full max-w-7xl mx-auto flex flex-col justify-between items-center lg:items-end pt-32 sm:pt-36 lg:pt-20 pb-6 sm:pb-10 lg:pb-8 px-4 sm:px-8 lg:px-12 xl:px-16 pointer-events-none">
-            
-            {/* Desktop spacer for vertical balance */}
-            <div className="hidden lg:block h-10" />
-
-            {/* Typography Box: Centered on mobile, Vertically Centered & Shifted Right on Desktop */}
-            <motion.div
-              className="w-full lg:max-w-md xl:max-w-lg text-center lg:mr-2 xl:mr-8 space-y-1.5 sm:space-y-2 lg:space-y-3 pointer-events-auto lg:my-auto mt-2 sm:mt-4 lg:mt-0"
-            >
-              {/* Overline */}
-              <motion.p
-                className="text-[9px] sm:text-xs uppercase font-semibold"
-                style={{
-                  fontFamily: lang === 'ml' ? 'var(--font-gayathri), sans-serif' : 'var(--font-cinzel), serif',
-                  letterSpacing: lang === 'ml' ? '0.15em' : '0.35em',
-                  color: '#8C682A',
-                }}
-                initial={{ opacity: 0, y: 8 }}
+            {/* Layer 5: Foreground Compact Vintage Timer Strip */}
+            <div className="absolute inset-x-0 bottom-0 z-[5] w-full max-w-7xl mx-auto flex justify-center lg:justify-end pb-4 sm:pb-8 lg:pb-8 xl:pb-10 px-4 sm:px-8 lg:px-12 xl:px-16 pointer-events-none">
+              <motion.div
+                className="w-full lg:w-auto flex justify-center lg:justify-end items-center pointer-events-auto"
+                initial={{ opacity: 0, y: 20 }}
                 animate={loaded ? { opacity: 1, y: 0 } : {}}
-                transition={{ delay: 0.5, duration: 0.8 }}
+                transition={{ delay: 1.1, duration: 0.8 }}
               >
-                {t.hero.theWeddingOf}
-              </motion.p>
-
-              {/* Names */}
-              <motion.h1
-                className="space-y-0"
-                initial={{ opacity: 0, y: 15 }}
-                animate={loaded ? { opacity: 1, y: 0 } : {}}
-                transition={{ delay: 0.7, duration: 0.8 }}
-              >
-                <span
-                  className="block text-3xl sm:text-4xl lg:text-5xl xl:text-6xl leading-none"
-                  style={{
-                    fontFamily: lang === 'ml' ? 'var(--font-gayathri), serif' : 'var(--font-cormorant), serif',
-                    fontWeight: lang === 'ml' ? '700' : '400',
-                    color: '#141211',
-                    letterSpacing: lang === 'ml' ? '0.02em' : '0.04em',
-                    textShadow: '0 1px 4px rgba(251,248,243,0.9), 0 2px 8px rgba(251,248,243,0.7)',
-                  }}
-                >
-                  {t.hero.brideName}
-                </span>
-                <span
-                  className="block text-sm sm:text-lg lg:text-xl italic my-0.5"
-                  style={{
-                    fontFamily: lang === 'ml' ? 'var(--font-gayathri), serif' : 'var(--font-cormorant), serif',
-                    color: '#8C682A',
-                  }}
-                >
-                  {t.hero.ampersand}
-                </span>
-                <span
-                  className="block text-3xl sm:text-4xl lg:text-5xl xl:text-6xl leading-none"
-                  style={{
-                    fontFamily: lang === 'ml' ? 'var(--font-gayathri), serif' : 'var(--font-cormorant), serif',
-                    fontWeight: lang === 'ml' ? '700' : '400',
-                    color: '#141211',
-                    letterSpacing: lang === 'ml' ? '0.02em' : '0.04em',
-                    textShadow: '0 1px 4px rgba(251,248,243,0.9), 0 2px 8px rgba(251,248,243,0.7)',
-                  }}
-                >
-                  {t.hero.groomName}
-                </span>
-              </motion.h1>
-
-              {/* Gold Rule */}
-              <div className="py-0.5">
-                <div
-                  className="mx-auto"
-                  style={{
-                    width: '50px',
-                    height: '1.5px',
-                    background: 'linear-gradient(90deg, transparent, #8C682A, transparent)',
-                  }}
-                  aria-hidden="true"
+                <CountdownTimer
+                  heading={t.countdown.heading}
+                  daysLabel={t.countdown.days}
+                  hoursLabel={t.countdown.hours}
+                  minutesLabel={t.countdown.minutes}
+                  secondsLabel={t.countdown.seconds}
+                  completedText={t.countdown.completed}
                 />
-              </div>
-
-              {/* Date */}
-              <motion.p
-                className="text-xs sm:text-sm lg:text-base font-semibold max-w-md mx-auto"
-                style={{
-                  fontFamily: lang === 'ml' ? 'var(--font-gayathri), sans-serif' : 'var(--font-cinzel), serif',
-                  color: '#8C682A',
-                  letterSpacing: lang === 'ml' ? '0.06em' : '0.12em',
-                  textShadow: '0 1px 3px rgba(251,248,243,0.9)',
-                }}
-                initial={{ opacity: 0 }}
-                animate={loaded ? { opacity: 1 } : {}}
-                transition={{ delay: 0.9, duration: 0.8 }}
-              >
-                {t.hero.date}
-              </motion.p>
-            </motion.div>
-
-            {/* Bottom Compact Vintage Timer Strip in Hero: Centered on mobile, Right-aligned on desktop */}
-            <motion.div
-              className="w-full flex justify-center lg:justify-end lg:pr-2 xl:pr-8 items-center pointer-events-auto pb-4 sm:pb-8 lg:pb-0"
-              initial={{ opacity: 0, y: 20 }}
-              animate={loaded ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 1.1, duration: 0.8 }}
-            >
-              <CountdownTimer
-                heading={t.countdown.heading}
-                daysLabel={t.countdown.days}
-                hoursLabel={t.countdown.hours}
-                minutesLabel={t.countdown.minutes}
-                secondsLabel={t.countdown.seconds}
-                completedText={t.countdown.completed}
-              />
-            </motion.div>
-
-          </div>
-        </section>
+              </motion.div>
+            </div>
+          </section>
 
         {/* ── Section 2: Order of Ceremonies with section4.png as Full Background ── */}
         <section className="relative z-10 min-h-[90svh] lg:min-h-[100dvh] flex items-center overflow-hidden py-16 sm:py-20 lg:py-24 px-6 sm:px-12 lg:px-20">
