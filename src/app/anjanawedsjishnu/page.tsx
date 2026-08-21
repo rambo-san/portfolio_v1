@@ -317,7 +317,7 @@ export default function WeddingPage() {
               transition={{ delay: 0.2, duration: 1.2, ease: 'easeOut' }}
             >
               <div
-                className="relative -ml-8 sm:ml-0 lg:ml-6 xl:ml-8 w-[760px] sm:w-[840px] md:w-[900px] lg:w-[820px] xl:w-[940px] 2xl:w-[1040px] h-[104svh] sm:h-[105svh] md:h-[105svh] lg:h-[98dvh] xl:h-[100dvh] transform-gpu rotate-[3deg] origin-bottom"
+                className="relative -ml-10 sm:ml-0 lg:ml-6 xl:ml-8 w-[880px] sm:w-[940px] md:w-[980px] lg:w-[820px] xl:w-[940px] 2xl:w-[1040px] h-[112svh] sm:h-[114svh] md:h-[114svh] lg:h-[98dvh] xl:h-[100dvh] transform-gpu rotate-[3deg] origin-bottom"
                 style={{
                   maskImage: 'linear-gradient(to bottom, black 86%, transparent 100%)',
                   WebkitMaskImage: 'linear-gradient(to bottom, black 86%, transparent 100%)',
@@ -335,14 +335,14 @@ export default function WeddingPage() {
             </motion.div>
 
             {/* Layer 4: Foreground Royal Typography & Sleek Countdown Overlay */}
-            <div className="relative z-[4] w-full h-full max-w-7xl mx-auto flex flex-col justify-between items-center lg:items-end pt-28 sm:pt-32 lg:pt-20 pb-6 sm:pb-10 lg:pb-8 px-4 sm:px-8 lg:px-12 xl:px-16 pointer-events-none">
+            <div className="relative z-[4] w-full h-full max-w-7xl mx-auto flex flex-col justify-between items-center lg:items-end pt-32 sm:pt-36 lg:pt-20 pb-6 sm:pb-10 lg:pb-8 px-4 sm:px-8 lg:px-12 xl:px-16 pointer-events-none">
             
             {/* Desktop spacer for vertical balance */}
             <div className="hidden lg:block h-10" />
 
             {/* Typography Box: Centered on mobile, Vertically Centered & Shifted Right on Desktop */}
             <motion.div
-              className="w-full lg:max-w-md xl:max-w-lg text-center lg:mr-2 xl:mr-8 space-y-1.5 sm:space-y-2 lg:space-y-3 pointer-events-auto lg:my-auto"
+              className="w-full lg:max-w-md xl:max-w-lg text-center lg:mr-2 xl:mr-8 space-y-1.5 sm:space-y-2 lg:space-y-3 pointer-events-auto lg:my-auto mt-2 sm:mt-4 lg:mt-0"
             >
               {/* Overline */}
               <motion.p
