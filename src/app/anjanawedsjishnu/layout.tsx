@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Anjana & Jishnu — Wedding Invitation',
     description:
-      'We cordially invite you to grace the auspicious wedding ceremony. Subha Muhurtham: 11:51 AM to 12:10 PM, Sunday 13 September 2026.',
+      'We cordially invite you to grace the auspicious wedding ceremony. Muhurtham: 11:51 AM to 12:10 PM, Sunday 13 September 2026.',
     url: 'https://anjanawedsjishnu.ramboz.in',
     siteName: 'Anjana & Jishnu',
     images: [

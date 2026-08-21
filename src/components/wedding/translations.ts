@@ -56,7 +56,7 @@ export const translations: Record<Language, WeddingTranslations> = {
       ampersand: '&',
       groomName: 'Jishnu',
       date: '13th September 2026',
-      muhurtham: 'Subha Muhurtham  11:51 AM  to  12:10 PM',
+      muhurtham: 'Muhurtham  11:51 AM  to  12:10 PM',
       invitationLine:
         'Together with our families, we joyfully invite you to celebrate the beginning of our new journey together.',
     },
@@ -79,7 +79,7 @@ export const translations: Record<Language, WeddingTranslations> = {
         },
         {
           time: '11:51 AM to 12:10 PM',
-          title: 'Subha Muhurtham & Thalikettu',
+          title: 'Muhurtham & Thalikettu',
           description:
             'The sacred tying of the Thali amidst vedic chants, the lighting of the Nilavilakku, and the exchange of garlands by the bride and groom.',
         },
@@ -93,7 +93,7 @@ export const translations: Record<Language, WeddingTranslations> = {
     },
     venue: {
       heading: 'Venue & Directions',
-      name: 'Wedding Hall & Convention Centre',
+      name: 'Sree Vadakkumnathan Subhramanya Swami Temple, Ambalakkadavu, Pandalam',
       date: 'Sunday, 13 September 2026',
       time: '10:30 AM onwards',
       directions: 'Open in Google Maps',
@@ -120,7 +120,7 @@ export const translations: Record<Language, WeddingTranslations> = {
       ampersand: '&',
       groomName: 'ജിഷ്ണു',
       date: '2026 സെപ്റ്റംബർ 13',
-      muhurtham: 'ശുഭ മുഹൂർത്തം  രാവിലെ 11:51 മുതൽ  12:10 വരെ',
+      muhurtham: 'മുഹൂർത്തം  രാവിലെ 11:51 മുതൽ  12:10 വരെ',
       invitationLine:
         'ഈശ്വരാനുഗ്രഹത്താൽ ഞങ്ങളുടെ പ്രിയപ്പെട്ടവരുടെ മംഗല്യ മഹോത്സവത്തിലേക്ക് തങ്ങളെയും കുടുംബത്തെയും ഹൃദ്യമായി സസ്നേഹം ക്ഷണിക്കുന്നു.',
     },
@@ -143,7 +143,7 @@ export const translations: Record<Language, WeddingTranslations> = {
         },
         {
           time: '11:51 AM - 12:10 PM',
-          title: 'ശുഭ മുഹൂർത്തം & താലികെട്ട്',
+          title: 'മുഹൂർത്തം & താലികെട്ട്',
           description:
             'വേദമന്ത്രങ്ങളുടെ അകമ്പടിയിൽ നിലവിളക്ക് തെളിച്ച്, മാലയിടലും വിശുദ്ധമായ താലികെട്ടും നടക്കുന്നു.',
         },
@@ -157,7 +157,7 @@ export const translations: Record<Language, WeddingTranslations> = {
     },
     venue: {
       heading: 'വേദി & വഴികാട്ടി',
-      name: 'വിവാഹ മണ്ഡപം & കൺവെൻഷൻ സെന്റർ',
+      name: 'ശ്രീ വടക്കുംനാഥൻ സുബ്രഹ്മണ്യ സ്വാമി ക്ഷേത്രം, അമ്പലക്കടവ്, പന്തളം',
       date: '2026 സെപ്റ്റംബർ 13, ഞായർ',
       time: 'രാവിലെ 10:30 മുതൽ',
       directions: 'Google Maps-ൽ കാണുക',

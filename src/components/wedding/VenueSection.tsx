@@ -43,7 +43,7 @@ export function VenueSection({
 
   const handleWhatsApp = () => {
     const url = 'https://anjanawedsjishnu.ramboz.in';
-    const msg = `Wedding Invitation: Anjana & Jishnu\n\nSunday, 13 September 2026\nSubha Muhurtham: 11:51 AM - 12:10 PM\n\nView Digital Invitation: ${url}\n\nVenue: ${name}\nGoogle Maps: ${mapsUrl}`;
+    const msg = `Wedding Invitation: Anjana & Jishnu\n\nSunday, 13 September 2026\nMuhurtham: 11:51 AM - 12:10 PM\n\nView Digital Invitation: ${url}\n\nVenue: ${name}\nGoogle Maps: ${mapsUrl}`;
 
     window.open(
       `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`,
@@ -55,7 +55,7 @@ export function VenueSection({
     const gcUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
       'Wedding Ceremony: Anjana & Jishnu'
     )}&dates=20260913T050000Z/20260913T090000Z&details=${encodeURIComponent(
-      'Wedding of Anjana & Jishnu.\nSubha Muhurtham: 11:51 AM - 12:10 PM IST.\nVenue: ' + mapsUrl
+      'Wedding of Anjana & Jishnu.\nMuhurtham: 11:51 AM - 12:10 PM IST.\nVenue: ' + mapsUrl
     )}&location=${encodeURIComponent(mapsUrl)}`;
     window.open(gcUrl, '_blank');
   };
