@@ -110,9 +110,9 @@ export const translations: Record<Language, WeddingTranslations> = {
       line2:
         'Your gracious presence and heartfelt blessings would mean the world to us on this auspicious day.',
       signoff: 'With warm regards,',
-      family: 'Rambo, Gopalan, Kuppuz, Kannan, Unni mon, Nuts',
+      family: 'Rambo, Gopalan, Myaaman, Kuppuz, Kannan, Unni mon, Nuts',
       specialMentionsLabel: 'Special Mentions,',
-      specialMentions: 'Tejaa, Paaru, Nandu, Ponnu, Lekshmi',
+      specialMentions: 'Tejaa, Paaru, Myaami, Nandu, Ponnu, Lekshmi',
     },
     langSwitch: 'മലയാളം',
   },
@@ -176,9 +176,9 @@ export const translations: Record<Language, WeddingTranslations> = {
       line2:
         'ഈ ശുഭ ദിനത്തിൽ തങ്ങളും കുടുംബവും ഒത്തുചേരുമെന്ന പ്രതീക്ഷയോടെ...',
       signoff: 'സ്നേഹപൂർവ്വം,',
-      family: 'റാംബോ, ഗോപാലൻ, കുപ്പൂസ്, കണ്ണൻ, ഉണ്ണി മോൻ, നട്സ്',
+      family: 'റാംബോ, ഗോപാലൻ, മ്യാമൻ, കുപ്പൂസ്, കണ്ണൻ, ഉണ്ണി മോൻ, നട്സ്',
       specialMentionsLabel: 'പ്രത്യേക സ്നേഹത്തോടെ,',
-      specialMentions: 'തേജ, പാറു, നന്ദു, പൊന്നു, ലക്ഷ്മി',
+      specialMentions: 'തേജ, പാറു, മ്യാമി, നന്ദു, പൊന്നു, ലക്ഷ്മി',
     },
     langSwitch: 'English',
   },
