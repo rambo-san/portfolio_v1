@@ -718,6 +718,29 @@ export default function WeddingPage() {
                   {t.blessing.family}
                 </p>
               </div>
+
+              {/* Special Mentions */}
+              {t.blessing.specialMentions && (
+                <div className="space-y-1 mt-5 sm:mt-6">
+                  <p
+                    className="text-xs tracking-[0.25em] uppercase text-[#8C682A] font-semibold"
+                    style={{
+                      fontFamily: lang === 'ml' ? 'var(--font-gayathri), sans-serif' : 'var(--font-cinzel), serif',
+                    }}
+                  >
+                    {t.blessing.specialMentionsLabel}
+                  </p>
+                  <p
+                    className="text-lg sm:text-xl font-medium text-[#2B2623]"
+                    style={{
+                      fontFamily: lang === 'ml' ? 'var(--font-gayathri), serif' : 'var(--font-cormorant), serif',
+                      fontWeight: lang === 'ml' ? 700 : 500,
+                    }}
+                  >
+                    {t.blessing.specialMentions}
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Bottom Copyright Hallmark */}
