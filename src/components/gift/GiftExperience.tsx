@@ -1,13 +1,23 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { clearInput, createInput, type ExperienceMode } from './controller';
 import { createFootsteps } from './audio';
 import { firstRoom } from './rooms';
+import { TouchControls } from './TouchControls';
+import { GiftLoading } from './GiftLoading';
+import { GiftErrorBoundary } from './GiftErrorBoundary';
 
 const GiftScene = dynamic(() => import('./GiftScene'), { ssr: false });
+
+const touchSnapshot=()=>matchMedia('(pointer: coarse)').matches;
+const serverTouchSnapshot=()=>false;
+const subscribeTouch=(listener:()=>void)=>{
+  const query=matchMedia('(pointer: coarse)');query.addEventListener('change',listener);
+  return ()=>query.removeEventListener('change',listener);
+};
 
 export function GiftExperience() {
   const [mode,setMode] = useState<ExperienceMode>('loading');
@@ -24,6 +34,13 @@ export function GiftExperience() {
   const [muted,setMuted] = useState(false);
   const [notice,setNotice] = useState('');
   const [dragLook,setDragLook] = useState(false);
+  const prefersTouch=useSyncExternalStore(subscribeTouch,touchSnapshot,serverTouchSnapshot);
+  const [forcedTouch,setForcedTouch]=useState<boolean|null>(null);
+  const touchMode=forcedTouch??prefersTouch;
+  const [progress,setProgress]=useState({loaded:0,total:0});
+  const [canRender,setCanRender]=useState(false);
+  const [generation,setGeneration]=useState(0);
+  const [errorMessage,setErrorMessage]=useState('The 3D view was interrupted. Try again to reopen your world.');
 
   const transition = useCallback((next: ExperienceMode) => {
     clearInput(input.current); mouseDrag.current = null;
@@ -35,6 +52,29 @@ export function GiftExperience() {
   const onContextLost = useCallback(() => {
     transition('error'); document.exitPointerLock?.();
   },[transition]);
+  const onProgress=useCallback((value:{loaded:number;total:number})=>setProgress(value),[]);
+  const onCapability=useCallback((supported:boolean)=>{
+    setCanRender(supported);
+    if(!supported){setErrorMessage('This browser could not start WebGL 2. Try another browser or enable graphics acceleration, then retry.');transition('error');}
+  },[transition]);
+
+  useEffect(()=>{
+    const canvas=document.createElement('canvas');
+    let context:WebGL2RenderingContext|null=null;
+    try{context=canvas.getContext('webgl2');}catch{/* Display the supported recovery UI below. */}
+    onCapability(Boolean(context));
+    context?.getExtension('WEBGL_lose_context')?.loseContext();
+  },[generation,onCapability]);
+
+  async function retry() {
+    document.exitPointerLock?.();
+    setCanRender(false);setNear(false);nearRef.current=false;setProgress({loaded:0,total:0});
+    try {
+      const scene=await import('./GiftScene');scene.clearFailedAssets();
+      setErrorMessage('The 3D view was interrupted. Try again to reopen your world.');
+      transition('loading');setGeneration(value=>value+1);
+    } catch {setErrorMessage('The world could not download. Check your connection and refresh this page.');}
+  }
   const inspect = useCallback(() => {
     if (modeRef.current !== 'playing' || !nearRef.current) return;
     transition('inspecting'); document.exitPointerLock?.();
@@ -49,7 +89,7 @@ export function GiftExperience() {
     setNotice(''); setDragLook(fallback);
     transition('playing');
     void audio.current.start();
-    if (input.current.inputMode === 'touch' || fallback) return;
+    if (touchMode || input.current.inputMode === 'touch' || fallback) return;
     try {
       const requested = surface.current?.requestPointerLock();
       requested?.catch(() => {
@@ -76,6 +116,16 @@ export function GiftExperience() {
     const blur = () => { if (modeRef.current === 'playing') { transition('paused'); document.exitPointerLock?.(); } };
     const visibility = () => { if (document.hidden) blur(); };
     const key = (e: KeyboardEvent) => {
+      if(e.code==='Tab' && (modeRef.current==='paused' || modeRef.current==='inspecting')){
+        const dialog=surface.current?.querySelector('[role="dialog"]');
+        const focusable=dialog?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
+        if(focusable?.length){
+          const first=focusable[0],last=focusable[focusable.length-1];
+          if(e.shiftKey && document.activeElement===first){e.preventDefault();last.focus();}
+          else if(!e.shiftKey && document.activeElement===last){e.preventDefault();first.focus();}
+        }
+        return;
+      }
       if (e.target instanceof HTMLElement && e.target.closest('button,input,textarea,[contenteditable="true"]')) return;
       if (e.code === 'KeyE' && !e.repeat) { e.preventDefault(); inspect(); }
       if (e.code === 'Escape') {
@@ -107,6 +157,7 @@ export function GiftExperience() {
   return <main ref={surface} className={`gift-experience gift-mode-${mode}`} tabIndex={-1}
     onPointerDown={e => {
       input.current.inputMode = e.pointerType === 'touch' ? 'touch' : 'mouse';
+      if(e.pointerType==='touch')setForcedTouch(true);
       if (modeRef.current === 'playing' && dragLook && e.pointerType === 'mouse' && e.target instanceof HTMLCanvasElement) {
         mouseDrag.current = {id:e.pointerId,x:e.clientX,y:e.clientY,travel:0};
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -127,11 +178,13 @@ export function GiftExperience() {
         mouseDrag.current=null;
       }
     }}
-    onPointerCancel={() => { mouseDrag.current=null; clearInput(input.current); }}
+    onPointerCancel={e => { if(mouseDrag.current?.id===e.pointerId){mouseDrag.current=null;clearInput(input.current);} }}
     onClick={e => {
       if (e.target instanceof HTMLCanvasElement && performance.now()>ignoreClickUntil.current) inspect();
     }}>
-    <div className="gift-scene"><GiftScene input={input} playing={mode==='playing'} highlighted={near && mode==='playing'} onReady={onReady} onNear={onNear} onStep={onStep} onContextLost={onContextLost} /></div>
+    <div className="gift-scene"><GiftErrorBoundary key={generation} onError={onContextLost}>
+      {canRender && mode!=='error' && <GiftScene input={input} playing={mode==='playing'} highlighted={near && mode==='playing'} onReady={onReady} onNear={onNear} onStep={onStep} onContextLost={onContextLost} onProgress={onProgress} />}
+    </GiftErrorBoundary></div>
     <header className="gift-topline"><span className="gift-wordmark">little world<span aria-hidden="true"> ✳</span></span>
       {mode==='playing' && <div className="gift-hud-actions">
         <button onClick={() => { const next=!muted; setMuted(next); audio.current.setMuted(next); }} aria-label={muted?'Turn sound on':'Mute sound'} aria-pressed={muted}>{muted?'Sound off':'Sound on'}</button>
@@ -144,24 +197,27 @@ export function GiftExperience() {
       <p>Take your time. Something lovely is waiting around the corner.</p>
       <button ref={primaryButton} className="gift-button" disabled={mode==='loading'} onClick={() => enter()}>{mode==='loading'?'Opening your world':'Step inside'} <span aria-hidden="true">↗</span></button>
       <p className="gift-note">A work in progress, filled with placeholders for now.</p>
+      {mode==='loading' && <GiftLoading progress={progress} />}
     </section>}
     {mode==='playing' && <>
       <div className={`gift-reticle ${near?'is-near':''}`} aria-hidden="true" />
       <div className="gift-room-label"><span>YOU ARE HERE</span><p>{firstRoom.title}</p></div>
-      <div className="gift-desktop-hint">W A S D to move <span>·</span> {dragLook?'Drag to look':'Mouse to look'} <span>·</span> Esc to pause</div>
-      {near && <button className="gift-interact" onClick={inspect}><kbd>E</kbd> Take a closer look</button>}
+      {!touchMode && <div className="gift-desktop-hint">W A S D to move <span>·</span> {dragLook?'Drag to look':'Mouse to look'} <span>·</span> Esc to pause</div>}
+      {near && !touchMode && <button className="gift-interact" onClick={inspect}><kbd>E</kbd> Take a closer look</button>}
+      {touchMode && <TouchControls input={input} near={near} onInteract={inspect} />}
     </>}
     {mode==='paused' && <div className="gift-overlay"><section className="gift-dialog" role="dialog" aria-modal="true" aria-labelledby="gift-pause-title">
       <p className="gift-kicker">NO HURRY</p><h2 id="gift-pause-title">A little breather.</h2>
       <p>{notice || 'Your world will be right here when you are ready.'}</p>
       <button ref={primaryButton} className="gift-button" onClick={() => enter(dragLook)}>{dragLook?'Continue with drag look':'Back to exploring'} <span aria-hidden="true">↗</span></button>
+      <button className="gift-control-choice" onClick={()=>{setForcedTouch(!touchMode);input.current.inputMode=touchMode?'mouse':'touch';}}>{touchMode?'Use mouse controls':'Use touch controls'}</button>
     </section></div>}
     {mode==='inspecting' && <div className="gift-overlay"><section className="gift-dialog gift-memory" role="dialog" aria-modal="true" aria-labelledby="gift-memory-title">
       <button ref={closeButton} className="gift-close" onClick={() => transition('paused')} aria-label="Close memory">×</button>
       <Image src={firstRoom.item.src} alt="Synthetic illustration of a sunny green landscape" width={256} height={320} unoptimized />
       <h2 id="gift-memory-title">A memory will go here.</h2><p>{firstRoom.item.caption}</p>
     </section></div>}
-    {mode==='error' && <div className="gift-overlay"><section className="gift-dialog" role="alert"><h2>A small detour.</h2><p>The 3D view was interrupted. Refresh to try again.</p><button className="gift-button" onClick={() => window.location.reload()}>Try again</button></section></div>}
+    {mode==='error' && <div className="gift-overlay"><section className="gift-dialog" role="alert"><h2>A small detour.</h2><p>{errorMessage}</p><button className="gift-button" onClick={()=>void retry()}>Try again</button><button className="gift-control-choice" onClick={()=>window.location.reload()}>Refresh page</button></section></div>}
     {mode!=='playing' && <button className="gift-exit" onClick={() => window.location.assign('/')}>Leave the world</button>}
   </main>;
 }
