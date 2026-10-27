@@ -9,6 +9,8 @@ html[data-app-surface="gift"] body { margin: 0; background: #fff6e8; color: #342
 .gift-experience { position: relative; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; isolation: isolate; background: #e9deee; }
 .gift-root button, .gift-root a { -webkit-tap-highlight-color: transparent; }
 .gift-root button { font: inherit; cursor: pointer; }
+.gift-scene { position: absolute; inset: 0; }
+.gift-intro { padding: 32px; border-radius: 24px; background: rgb(255 246 232 / .94); }
 .gift-root button:disabled { cursor: wait; opacity: .6; }
 .gift-root :focus-visible { outline: 3px solid #74469c; outline-offset: 5px; }
 .gift-intro { position: absolute; z-index: 5; left: clamp(24px, 7vw, 112px); top: 50%; transform: translateY(-50%); width: min(460px, calc(100% - 48px)); }
