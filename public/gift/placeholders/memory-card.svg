@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="640" viewBox="0 0 512 640">
+  <title>Synthetic placeholder: a sunny little landscape</title>
+  <rect width="512" height="640" fill="#fff6e8"/>
+  <rect x="28" y="28" width="456" height="500" rx="170" fill="#c9b6ed"/>
+  <circle cx="335" cy="164" r="61" fill="#ffe799"/>
+  <path d="M28 411Q160 210 285 410Q379 293 484 412V528H28Z" fill="#83b89d"/>
+  <path d="M28 460Q232 342 484 464V528H28Z" fill="#c8e6d0"/>
+  <path d="M210 528Q310 419 230 360" fill="none" stroke="#fff6e8" stroke-width="24"/>
+  <text x="256" y="583" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#34263d">a memory goes here</text>
+</svg>

@@ -1,0 +1,25 @@
+html[data-app-surface="gift"] {
+  --background: #fff6e8; --foreground: #34263d;
+  background: #fff6e8; color: #34263d; color-scheme: light;
+  overflow: hidden; overscroll-behavior: none; scroll-behavior: auto;
+}
+html[data-app-surface="gift"] body { margin: 0; background: #fff6e8; color: #34263d; font-family: var(--font-geist-sans), system-ui, sans-serif; overflow: hidden; }
+.gift-root { --gift-ink: #34263d; --gift-paper: #fff6e8; --gift-accent: #f16d65; --gift-radius: 18px; color: var(--gift-ink); }
+.gift-root *, .gift-root *::before, .gift-root *::after { box-sizing: border-box; }
+.gift-experience { position: relative; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; isolation: isolate; background: #e9deee; }
+.gift-root button, .gift-root a { -webkit-tap-highlight-color: transparent; }
+.gift-root button { font: inherit; cursor: pointer; }
+.gift-root button:disabled { cursor: wait; opacity: .6; }
+.gift-root :focus-visible { outline: 3px solid #74469c; outline-offset: 5px; }
+.gift-intro { position: absolute; z-index: 5; left: clamp(24px, 7vw, 112px); top: 50%; transform: translateY(-50%); width: min(460px, calc(100% - 48px)); }
+.gift-kicker { font-size: 11px; font-weight: 700; letter-spacing: .22em; margin: 0 0 24px; }
+.gift-intro h1 { font-size: clamp(44px, 5.4vw, 78px); line-height: 1.04; letter-spacing: -.065em; font-weight: 600; margin: 0 0 24px; }
+.gift-intro h1 span { color: #cd4e49; }
+.gift-intro > p:not(.gift-kicker):not(.gift-note) { font-size: 17px; line-height: 1.7; max-width: 300px; margin: 0 0 28px; }
+.gift-button { display: inline-flex; align-items: center; justify-content: space-between; gap: 36px; min-height: 54px; padding: 14px 23px; border: 0; border-radius: var(--gift-radius); background: var(--gift-ink); color: #fff6e8; font-weight: 600; }
+.gift-button:hover { background: #503759; }
+.gift-button span { font-size: 22px; }
+.gift-note { font-size: 12px; line-height: 1.6; margin-top: 20px; color: #66576d; max-width: 280px; }
+.gift-exit { position: absolute; z-index: 8; bottom: max(20px, env(safe-area-inset-bottom)); left: max(24px, env(safe-area-inset-left)); font-size: 12px; text-decoration: underline; text-underline-offset: 4px; color: #34263d; padding: 12px 0; background: none; border: 0; }
+@media (max-width: 700px) { .gift-intro { top: auto; bottom: 12%; transform: none; } .gift-intro h1 { font-size: 48px; } }
+@media (max-height: 500px) { .gift-intro { top: 50%; bottom: auto; transform: translateY(-50%); } .gift-intro h1 { font-size: 38px; margin-bottom: 12px; } .gift-intro .gift-kicker { margin-bottom: 12px; } .gift-note { display: none; } }
