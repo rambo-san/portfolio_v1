@@ -5,7 +5,7 @@ import { Canvas, useLoader, useThree,useFrame } from '@react-three/fiber';
 import { useProgress } from '@react-three/drei';
 import { TextureLoader,type Group } from 'three';
 import { WorldRoomView } from './WorldRoomView';
-import { firstRoom, allRooms, hallFloors, hallWalls } from './rooms';
+import { firstRoom, allRooms, hallFloors, hallWalls,worldItems } from './rooms';
 import type { GiftInput } from './controller';
 import { PlayerController } from './PlayerController';
 import type { GiftContent } from './content';
@@ -41,7 +41,10 @@ function ContextEvents({ onContextLost }: Pick<SceneProps,'onContextLost'>) {
   return null;
 }
 
-export function clearFailedAssets() { useLoader.clear(TextureLoader,firstRoom.item.src); }
+export function clearFailedAssets(privateUrls:string[] = []) {
+  const sources=new Set([firstRoom.item.src,...worldItems.filter(item=>item.kind==='photo').map(item=>item.src),...privateUrls]);
+  for(const url of sources)useLoader.clear(TextureLoader,url);
+}
 
 export type SceneProps = {
   input: MutableRefObject<GiftInput>;

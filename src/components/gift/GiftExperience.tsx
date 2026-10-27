@@ -103,7 +103,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
     document.exitPointerLock?.();
     setCanRender(false);setNear(false);nearRef.current=null;setNearId(null);setCurrentRoom(0);setLoadedRooms([0,1]);setProgress({loaded:0,total:0});
     try {
-      const scene=await import('./GiftScene');scene.clearFailedAssets();
+      const scene=await import('./GiftScene');scene.clearFailedAssets(media?.cachedUrls());media?.resetCache();
       setErrorMessage('The 3D view was interrupted. Try again to reopen your world.');
       transition('loading');setGeneration(value=>value+1);
     } catch {setErrorMessage('The world could not download. Check your connection and refresh this page.');}

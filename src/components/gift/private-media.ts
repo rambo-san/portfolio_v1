@@ -19,6 +19,7 @@ export class PrivateMediaStore {
   private urls=new Map<string,Promise<string>>();
   private owned=new Set<string>();
   private disposed=false;
+  private revision=0;
   constructor(private readonly uid:string){}
   async blob(path:string,maxBytes=20*1024*1024){
     assertPrivatePath(path,this.uid);
@@ -32,10 +33,11 @@ export class PrivateMediaStore {
     assertPrivatePath(path,this.uid);
     let pending=this.urls.get(path);
     if(!pending){
+      const revision=this.revision;
       pending=this.blob(path).then(blob=>{
-        if(this.disposed)throw new Error('This session has ended.');
+        if(this.disposed||revision!==this.revision)throw new Error('This media attempt has ended.');
         const url=URL.createObjectURL(blob);this.owned.add(url);return url;
-      }).catch(error=>{this.urls.delete(path);throw error;});
+      }).catch(error=>{if(this.urls.get(path)===pending)this.urls.delete(path);throw error;});
       this.urls.set(path,pending);
     }
     return pending;
@@ -44,5 +46,7 @@ export class PrivateMediaStore {
     const blob=await this.blob(`gift/${this.uid}/content.json`,1024*1024);
     return parseGiftContent(JSON.parse(await blob.text()),this.uid);
   }
-  dispose(){this.disposed=true;for(const url of this.owned)URL.revokeObjectURL(url);this.owned.clear();this.urls.clear();}
+  cachedUrls(){return [...this.owned];}
+  resetCache(){this.revision++;for(const url of this.owned)URL.revokeObjectURL(url);this.owned.clear();this.urls.clear();}
+  dispose(){this.disposed=true;this.resetCache();}
 }
