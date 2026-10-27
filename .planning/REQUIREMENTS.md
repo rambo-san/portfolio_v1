@@ -7,19 +7,19 @@
 
 ### Integration and Access
 
-- [ ] **HOST-01**: Recipient can open `/gift` locally and on Vercel previews, and `gift.<domain>` on the existing production Vercel project.
-- [ ] **HOST-02**: Gift pages render without portfolio navigation, footer, loading overlay, game effects, or theme interference; existing portfolio and wedding pages retain their behavior.
+- [x] **HOST-01**: Recipient can open `/gift` locally and on Vercel previews, and `gift.<domain>` on the existing production Vercel project.
+- [x] **HOST-02**: Gift pages render without portfolio navigation, footer, loading overlay, game effects, or theme interference; existing portfolio and wedding pages retain their behavior.
 - [ ] **AUTH-01**: Recipient can sign in with her designated Firebase email/password account; invalid credentials are rejected by the backend and no password is embedded in client code.
 - [ ] **AUTH-02**: Only the recipient's specific UID can read gift Storage objects; anonymous and unrelated accounts are denied. Configure bucket CORS and use authenticated SDK `getBlob`/`getBytes` or an API route verifying her identity, never `getDownloadURL()` token URLs. No real personal media is uploaded before the rules are live and fixture-based access checks pass; private letter delivery is likewise identity-checked.
 - [ ] **AUTH-03**: Recipient can sign out and return after refresh with a correctly restored or expired session, without stale private media remaining visible after sign-out.
-- [ ] **LOAD-01**: Recipient sees loading progress and a retryable error or helpful unsupported-WebGL message rather than a blank screen.
+- [x] **LOAD-01**: Recipient sees loading progress and a retryable error or helpful unsupported-WebGL message rather than a blank screen.
 
 ### Walkable World
 
-- [ ] **WORLD-01**: Recipient can enter a bright low-poly first-person room built from code and walk through doorways without passing through walls or leaving the floor.
-- [ ] **CTRL-01**: Laptop user can move with WASD, look with pointer-locked mouse, interact with E/click, and release the mouse with Esc.
-- [ ] **CTRL-02**: Phone user can move with a left joystick, drag on the right to look, and tap to interact in portrait and landscape without browser scrolling or stuck input.
-- [ ] **CTRL-03**: Movement has smooth acceleration/damping, subtle head-bob, a mild movement FOV response, footsteps, and controlled stopping near interactions; overlays and lost focus pause/reset movement.
+- [x] **WORLD-01**: Recipient can enter a bright low-poly first-person room built from code and walk through doorways without passing through walls or leaving the floor.
+- [x] **CTRL-01**: Laptop user can move with WASD, look with pointer-locked mouse, interact with E/click, and release the mouse with Esc.
+- [x] **CTRL-02**: Phone user can move with a left joystick, drag on the right to look, and tap to interact in portrait and landscape without browser scrolling or stuck input.
+- [x] **CTRL-03**: Movement has smooth acceleration/damping, subtle head-bob, a mild movement FOV response, footsteps, and controlled stopping near interactions; overlays and lost focus pause/reset movement.
 - [ ] **WORLD-02**: Recipient can follow an entrance and straight chronological timeline through at least five memory rooms and connecting hallways to a final letter room.
 - [ ] **WORLD-03**: Owner can add a room or replace its media through the shared room configuration without hand-building a separate scene.
 - [ ] **WORLD-04**: Rooms have distinct palettes and a mix of wall frames, string polaroids, video display, pedestal, and hanging-cluster arrangements.
@@ -78,16 +78,16 @@ All retained v1 requirements verified through manual real-device acceptance; rea
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| HOST-01 | Phase 1 | Pending |
-| HOST-02 | Phase 1 | Pending |
+| HOST-01 | Phase 1 | Complete |
+| HOST-02 | Phase 1 | Complete |
 | AUTH-01 | Phase 2 | Pending |
 | AUTH-02 | Phase 2 | Pending |
 | AUTH-03 | Phase 2 | Pending |
-| LOAD-01 | Phase 1 | Pending |
-| WORLD-01 | Phase 1 | Pending |
-| CTRL-01 | Phase 1 | Pending |
-| CTRL-02 | Phase 1 | Pending |
-| CTRL-03 | Phase 1 | Pending |
+| LOAD-01 | Phase 1 | Complete |
+| WORLD-01 | Phase 1 | Complete |
+| CTRL-01 | Phase 1 | Complete |
+| CTRL-02 | Phase 1 | Complete |
+| CTRL-03 | Phase 1 | Complete |
 | WORLD-02 | Phase 2 | Pending |
 | WORLD-03 | Phase 2 | Pending |
 | WORLD-04 | Phase 2 | Pending |

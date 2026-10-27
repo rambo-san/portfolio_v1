@@ -9,6 +9,8 @@ import { firstRoom } from './rooms';
 import { TouchControls } from './TouchControls';
 import { GiftLoading } from './GiftLoading';
 import { GiftErrorBoundary } from './GiftErrorBoundary';
+import { demoContent, type GiftContent } from './content';
+import type { PrivateMediaStore } from './private-media';
 
 const GiftScene = dynamic(() => import('./GiftScene'), { ssr: false });
 
@@ -19,7 +21,8 @@ const subscribeTouch=(listener:()=>void)=>{
   return ()=>query.removeEventListener('change',listener);
 };
 
-export function GiftExperience() {
+export function GiftExperience({content=demoContent,media,demo=false}:{content?:GiftContent;media?:PrivateMediaStore;demo?:boolean}) {
+  void media; void demo;
   const [mode,setMode] = useState<ExperienceMode>('loading');
   const modeRef = useRef<ExperienceMode>('loading');
   const input = useRef(createInput());
@@ -198,7 +201,7 @@ export function GiftExperience() {
       <h1 id="gift-title">A little world<br />for you<span>.</span></h1>
       <p>Take your time. Something lovely is waiting around the corner.</p>
       <button ref={primaryButton} className="gift-button" disabled={mode==='loading'} onClick={() => enter()}>{mode==='loading'?'Opening your world':'Step inside'} <span aria-hidden="true">↗</span></button>
-      <p className="gift-note">A work in progress, filled with placeholders for now.</p>
+      <p className="gift-note">{demo?'A work in progress, filled with placeholders for now.':`A little journey, just for ${content.recipient}.`}</p>
       {mode==='loading' && <GiftLoading progress={progress} />}
     </section>}
     {mode==='playing' && <>

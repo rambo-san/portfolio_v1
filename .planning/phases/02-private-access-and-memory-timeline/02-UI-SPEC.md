@@ -1,0 +1,3 @@
+# Phase 2 UI Contract
+
+Retain Phase 1 cream/plum/coral scoped controls, visible focus and 44px touch targets. Add a simple recipient sign-in panel with email/password, pending/error states and sign-out. Local development demo must be visibly labeled and contain synthetic public content only; unconfigured production displays unavailable setup, never a bypass. Five chronological memory rooms use contrasting pastel palettes and distinct display formats. Current room/date HUD and full-screen photo/video panel remain readable on portrait/landscape; overlay pauses and explicit Resume preserve controls. No new dependencies, new design research or personal imagery.

@@ -6,7 +6,7 @@ Add a private birthday experience to the existing portfolio without disrupting i
 
 ## Phases
 
-- [ ] **Phase 1: Isolated Walkable Foundation** - Explore one isolated room with public placeholders on laptop and phone.
+- [x] **Phase 1: Isolated Walkable Foundation** - Explore one isolated room with public placeholders on laptop and phone. (completed 2026-10-27)
 - [ ] **Phase 2: Private Access and Memory Timeline** - Establish recipient-only access first, then explore five configurable memory rooms.
 - [ ] **Phase 3: Playful Discoveries and Letter Finale** - Collect hearts, find secrets, and always reach the personal letter.
 - [ ] **Phase 4: Personal Content and Release Verification** - Replace placeholders, verify devices and budgets, and deliver privately.
@@ -26,7 +26,7 @@ Add a private birthday experience to the existing portfolio without disrupting i
 4. Portrait/landscape touch input, mouse unlock, focus loss, and overlays do not leave movement stuck; damped movement and subtle game feel work.
 5. Loading progress, asset errors, and unsupported WebGL states show understandable recovery UI; no portfolio overlay or theme interferes.
 
-**Plans:** 3 plans in 3 sequential waves; research and plan-check skipped per user settings.
+**Plans:** 3/3 plans complete
 
 Plans:
 **Wave 1**
@@ -39,7 +39,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 01-03-PLAN.md — Multi-touch controls, loading/recovery and manual device checkpoint.
+- [x] 01-03-PLAN.md — Multi-touch controls, loading/recovery and manual device checkpoint.
 
 ### Phase 2: Private Access and Memory Timeline
 
@@ -100,7 +100,7 @@ Execution order: 1 → 2 → 3 → 4. Coarse granularity and sequential plans; r
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Isolated Walkable Foundation | 2/3 | Code implemented; manual device check pending | - |
+| 1. Isolated Walkable Foundation | 3/3 | Complete    | 2026-10-27 |
 | 2. Private Access and Memory Timeline | 0/TBD | Not started | - |
 | 3. Playful Discoveries and Letter Finale | 0/TBD | Not started | - |
 | 4. Personal Content and Release Verification | 0/TBD | Not started | - |

@@ -1,0 +1,8 @@
+// Merge this match into the existing service firebase.storage bucket rules.
+// Audit overlapping wildcard allows: Firebase rules OR matching allow statements.
+match /gift/{owner}/{path=**} {
+  allow read: if request.auth != null
+    && request.auth.uid == '__RECIPIENT_UID__'
+    && owner == '__RECIPIENT_UID__';
+  allow write: if false;
+}

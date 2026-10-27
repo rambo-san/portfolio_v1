@@ -50,6 +50,18 @@ html[data-app-surface="gift"] body { margin: 0; background: #fff6e8; color: #342
 .gift-loading progress { width:100%; height:5px; accent-color:#74469c; }
 .gift-control-choice { display:block; min-height:44px; padding:12px 0; margin-top:12px; border:0; background:none; text-decoration:underline; text-underline-offset:4px; color:#53425a; font-size:13px!important; }
 .gift-experience:focus-visible { outline:none; }
+.gift-gate { min-height:100vh; min-height:100dvh; display:grid; place-items:center; padding:24px; background:radial-gradient(ellipse at 80% 20%,#c9b6ed 0,transparent 55%),#fff6e8; overflow:auto; }
+.gift-gate-panel { width:min(440px,100%); padding:36px; background:#fff6e8ed; border-radius:24px; }
+.gift-gate h1 { font-size:clamp(40px,7vw,64px); line-height:1.04; letter-spacing:-.06em; font-weight:600; margin:0 0 24px; }
+.gift-gate h1 span { color:#cd4e49; }
+.gift-gate p { font-size:15px; line-height:1.7; margin-bottom:24px; }
+.gift-gate label { display:grid; gap:8px; margin:16px 0; font-size:13px; font-weight:600; }
+.gift-gate input { width:100%; min-height:48px; border:1px solid #b69fba; padding:12px; border-radius:10px; background:#fffdf8; color:#34263d; font-size:16px; }
+.gift-form-error { color:#9c3030; }
+.gift-preview-banner { position:absolute; z-index:25; top:0; left:0; right:0; min-height:28px; padding:4px 16px; background:#34263d; color:#fff6e8; font-size:10px; display:flex; justify-content:space-between; gap:12px; }
+.gift-preview-banner button { border:0; background:none; color:inherit; text-decoration:underline; }
+.gift-root:has(.gift-preview-banner) .gift-topline { top:max(44px,calc(env(safe-area-inset-top) + 30px)); }
+.gift-signout { position:absolute; z-index:25; left:50%; transform:translateX(-50%); bottom:8px; padding:8px 12px; font-size:11px!important; color:#34263d; background:#fff6e8; border:1px solid #d8c8c5; border-radius:10px; }
 @media (max-height:500px) { .gift-joystick { width:96px; height:96px; bottom:max(28px,env(safe-area-inset-bottom)); } .gift-touch-hint { display:none; } .gift-touch-interact { bottom:max(46px,env(safe-area-inset-bottom)); } .gift-mode-playing:has(.gift-touch-controls) .gift-room-label { top:auto; bottom:18px; left:50%; transform:translateX(-50%); } }
 @media (pointer:coarse) { .gift-desktop-hint { display:none; } }
 @media (max-width:700px) { .gift-topline { left:20px; right:20px; top:max(20px,env(safe-area-inset-top)); } .gift-room-label { left:20px; } .gift-desktop-hint { font-size:10px; max-width:50%; bottom:24px; } .gift-dialog { padding:32px 24px; } }
