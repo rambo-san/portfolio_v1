@@ -6,12 +6,12 @@ import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { PerspectiveCamera } from 'three';
 import type { SceneProps } from './GiftScene';
-import { firstRoom, roomColliders } from './rooms';
+import { worldColliders, worldFloors, nearbyItem, currentRoomIndex, activeVideoIds } from './rooms';
 import { moveWithCollision, normalizeMovement, simulationDelta } from './collision';
 
-export function PlayerController({ input, playing, onNear, onStep }: Pick<SceneProps,'input'|'playing'|'onNear'|'onStep'>) {
+export function PlayerController({ input, playing, onNear, onStep, onRoom, onVideos }: Pick<SceneProps,'input'|'playing'|'onNear'|'onStep'|'onRoom'> & {onVideos:(ids:string[])=>void}) {
   const keys = useRef(new Set<string>());
-  const motion = useRef({ yaw:0, pitch:0, distance:0, stepDistance:0, near:false, reset:0 });
+  const motion = useRef({ yaw:0, pitch:0, distance:0, stepDistance:0, near:null as string|null, reset:0,room:0,videos:'' });
   const reducedMotion = useRef(false);
 
   useEffect(() => {
@@ -57,12 +57,15 @@ export function PlayerController({ input, playing, onNear, onStep }: Pick<SceneP
     }
     control.yaw = control.pitch = 0;
     camera.rotation.set(state.pitch,state.yaw,0,'YXZ');
-    const toX = firstRoom.item.position[0] - camera.position.x;
-    const toZ = firstRoom.item.position[2] - camera.position.z;
-    const distance = Math.hypot(toX,toZ);
-    const facing = distance > 0 ? (-Math.sin(state.yaw)*toX-Math.cos(state.yaw)*toZ)/distance : 1;
-    const near = distance < 2.35 && facing > .65 && Math.abs(state.pitch) < .65;
-    if (near !== state.near) { state.near = near; onNear(near); }
+    const target=nearbyItem(camera.position.x,camera.position.z,state.yaw,state.pitch);
+    const near=Boolean(target),nearId=target?.id??null;
+    const toX=(target?.position[0]??camera.position.x)-camera.position.x;
+    const toZ=(target?.position[2]??camera.position.z)-camera.position.z;
+    if(nearId!==state.near){state.near=nearId;onNear(nearId);}
+    const room=currentRoomIndex(camera.position.z);
+    if(room!==state.room){state.room=room;onRoom(room);}
+    const videos=activeVideoIds(camera.position.x,camera.position.z,playing);
+    if(videos.join(',')!==state.videos){state.videos=videos.join(',');onVideos(videos);}
     if (!playing) {
       control.velocityX = control.velocityZ = 0;
       camera.position.y = 1.65;
@@ -82,7 +85,7 @@ export function PlayerController({ input, playing, onNear, onStep }: Pick<SceneP
     const blend = 1 - Math.exp(-12*dt);
     control.velocityX += (worldX*speed-control.velocityX)*blend;
     control.velocityZ += (worldZ*speed-control.velocityZ)*blend;
-    const next = moveWithCollision(camera.position,{x:control.velocityX*dt,z:control.velocityZ*dt},firstRoom.floors,roomColliders);
+    const next = moveWithCollision(camera.position,{x:control.velocityX*dt,z:control.velocityZ*dt},worldFloors,worldColliders);
     const travelled = Math.hypot(next.x-camera.position.x,next.z-camera.position.z);
     camera.position.x = next.x; camera.position.z = next.z;
     state.distance += travelled; state.stepDistance += travelled;

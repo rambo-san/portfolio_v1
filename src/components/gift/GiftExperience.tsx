@@ -2,10 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
 import { clearInput, createInput, type ExperienceMode } from './controller';
 import { createFootsteps } from './audio';
-import { firstRoom } from './rooms';
+import { worldItems,worldRooms,type WorldItem } from './rooms';
 import { TouchControls } from './TouchControls';
 import { GiftLoading } from './GiftLoading';
 import { GiftErrorBoundary } from './GiftErrorBoundary';
@@ -13,6 +12,7 @@ import { demoContent, type GiftContent } from './content';
 import type { PrivateMediaStore } from './private-media';
 
 const GiftScene = dynamic(() => import('./GiftScene'), { ssr: false });
+const MemoryViewer=dynamic(()=>import('./MemoryViewer').then(m=>m.MemoryViewer),{ssr:false});
 
 const touchSnapshot=()=>matchMedia('(pointer: coarse)').matches;
 const serverTouchSnapshot=()=>false;
@@ -22,18 +22,20 @@ const subscribeTouch=(listener:()=>void)=>{
 };
 
 export function GiftExperience({content=demoContent,media,demo=false}:{content?:GiftContent;media?:PrivateMediaStore;demo?:boolean}) {
-  void media; void demo;
   const [mode,setMode] = useState<ExperienceMode>('loading');
   const modeRef = useRef<ExperienceMode>('loading');
   const input = useRef(createInput());
   const surface = useRef<HTMLElement>(null);
   const primaryButton = useRef<HTMLButtonElement>(null);
-  const closeButton = useRef<HTMLButtonElement>(null);
   const audio = useRef(createFootsteps());
   const ignoreClickUntil = useRef(0);
   const mouseDrag = useRef<{id:number;x:number;y:number;travel:number}|null>(null);
-  const nearRef = useRef(false);
+  const nearRef = useRef<WorldItem|null>(null);
   const [near,setNear] = useState(false);
+  const [nearId,setNearId]=useState<string|null>(null);
+  const [inspecting,setInspecting]=useState<WorldItem|null>(null);
+  const [currentRoom,setCurrentRoom]=useState(0);
+  const [loadedRooms,setLoadedRooms]=useState([0,1]);
   const [muted,setMuted] = useState(false);
   const [notice,setNotice] = useState('');
   const [dragLook,setDragLook] = useState(false);
@@ -50,7 +52,8 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
     modeRef.current = next; setMode(next);
   },[]);
   const onReady = useCallback(() => { if (modeRef.current === 'loading') transition('entering'); },[transition]);
-  const onNear = useCallback((value: boolean) => { nearRef.current=value; setNear(value); },[]);
+  const onNear = useCallback((id:string|null) => {nearRef.current=worldItems.find(item=>item.id===id)??null;setNear(Boolean(id));setNearId(id);},[]);
+  const onRoom=useCallback((index:number)=>{setCurrentRoom(index);setLoadedRooms(previous=>[...new Set([...previous,index,...(index+1<worldRooms.length?[index+1]:[])])]);},[]);
   const onStep = useCallback(() => audio.current.step(),[]);
   const onContextLost = useCallback(() => {
     transition('error'); document.exitPointerLock?.();
@@ -71,7 +74,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
 
   async function retry() {
     document.exitPointerLock?.();
-    setCanRender(false);setNear(false);nearRef.current=false;setProgress({loaded:0,total:0});
+    setCanRender(false);setNear(false);nearRef.current=null;setNearId(null);setCurrentRoom(0);setLoadedRooms([0,1]);setProgress({loaded:0,total:0});
     try {
       const scene=await import('./GiftScene');scene.clearFailedAssets();
       setErrorMessage('The 3D view was interrupted. Try again to reopen your world.');
@@ -80,6 +83,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
   }
   const inspect = useCallback(() => {
     if (modeRef.current !== 'playing' || !nearRef.current) return;
+    setInspecting(nearRef.current);
     transition('inspecting'); document.exitPointerLock?.();
   },[transition]);
   const pause = useCallback(() => {
@@ -153,8 +157,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
   },[inspect,pause,transition]);
 
   useEffect(() => {
-    if (mode === 'inspecting') closeButton.current?.focus();
-    else if (mode === 'entering' || mode === 'paused') primaryButton.current?.focus();
+    if (mode === 'entering' || mode === 'paused') primaryButton.current?.focus();
     else if (mode === 'playing') { primaryButton.current?.blur(); surface.current?.focus({preventScroll:true}); }
   },[mode]);
 
@@ -188,7 +191,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
       if (e.target instanceof HTMLCanvasElement && performance.now()>ignoreClickUntil.current) inspect();
     }}>
     <div className="gift-scene"><GiftErrorBoundary key={generation} onError={onContextLost}>
-      {canRender && mode!=='error' && <GiftScene input={input} playing={mode==='playing'} highlighted={near && mode==='playing'} onReady={onReady} onNear={onNear} onStep={onStep} onContextLost={onContextLost} onProgress={onProgress} />}
+      {canRender && mode!=='error' && <GiftScene input={input} playing={mode==='playing'} highlighted={near && mode==='playing'} nearId={nearId} loadedRooms={loadedRooms} content={content} media={media} onReady={onReady} onNear={onNear} onRoom={onRoom} onStep={onStep} onContextLost={onContextLost} onProgress={onProgress} />}
     </GiftErrorBoundary></div>
     <header className="gift-topline"><span className="gift-wordmark">little world<span aria-hidden="true"> ✳</span></span>
       {mode==='playing' && <div className="gift-hud-actions">
@@ -206,7 +209,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
     </section>}
     {mode==='playing' && <>
       <div className={`gift-reticle ${near?'is-near':''}`} aria-hidden="true" />
-      <div className="gift-room-label"><span>YOU ARE HERE</span><p>{firstRoom.title}</p></div>
+      <div className="gift-room-label"><span>{currentRoom===0?'STEP INSIDE':`${Math.min(currentRoom,5)} / 5 MEMORIES`}</span><p>{content.rooms[worldRooms[currentRoom].id]?.title??worldRooms[currentRoom].title}</p><small>{content.rooms[worldRooms[currentRoom].id]?.dateLabel??worldRooms[currentRoom].dateLabel}</small></div>
       {!touchMode && <div className="gift-desktop-hint">W A S D to move <span>·</span> {dragLook?'Drag to look':'Mouse to look'} <span>·</span> Esc to pause</div>}
       {near && !touchMode && <button className="gift-interact" onClick={inspect}><kbd>E</kbd> Take a closer look</button>}
       {touchMode && <TouchControls input={input} near={near} onInteract={inspect} />}
@@ -217,11 +220,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
       <button ref={primaryButton} className="gift-button" onClick={() => enter(dragLook)}>{dragLook?'Continue with drag look':'Back to exploring'} <span aria-hidden="true">↗</span></button>
       <button className="gift-control-choice" onClick={()=>{setForcedTouch(!touchMode);input.current.inputMode=touchMode?'mouse':'touch';}}>{touchMode?'Use mouse controls':'Use touch controls'}</button>
     </section></div>}
-    {mode==='inspecting' && <div className="gift-overlay"><section className="gift-dialog gift-memory" role="dialog" aria-modal="true" aria-labelledby="gift-memory-title">
-      <button ref={closeButton} className="gift-close" onClick={() => transition('paused')} aria-label="Close memory">×</button>
-      <Image src={firstRoom.item.src} alt="Synthetic illustration of a sunny green landscape" width={256} height={320} unoptimized />
-      <h2 id="gift-memory-title">A memory will go here.</h2><p>{firstRoom.item.caption}</p>
-    </section></div>}
+    {mode==='inspecting'&&inspecting&&<div className="gift-overlay"><MemoryViewer item={inspecting} content={content} media={media} onClose={()=>transition('paused')}/></div>}
     {mode==='error' && <div className="gift-overlay"><section className="gift-dialog" role="alert"><h2>A small detour.</h2><p>{errorMessage}</p><button className="gift-button" onClick={()=>void retry()}>Try again</button><button className="gift-control-choice" onClick={()=>window.location.reload()}>Refresh page</button></section></div>}
     {mode!=='playing' && <button className="gift-exit" onClick={() => window.location.assign('/')}>Leave the world</button>}
   </main>;

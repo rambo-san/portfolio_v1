@@ -37,3 +37,66 @@ export const firstRoom: GiftRoom = {
 };
 
 export const roomColliders = [...firstRoom.walls, ...firstRoom.obstacles];
+
+export type WorldItem = {
+  id:string; roomId:string; kind:'photo'|'video'|'letter'|'egg'|'door';
+  position:Vec3; rotY:number; src:string; caption:string;
+};
+export type WorldRoom = GiftRoom & {
+  index:number;center:Vec3;dateLabel:string;style:'wall'|'string'|'pedestal'|'cinema'|'cluster'|'letter';
+  items:WorldItem[];hearts:{id:string;position:Vec3}[];
+};
+const specs=[
+  ['welcome','The little beginning','Step inside','#c9b6ed','pedestal'],
+  ['beginning','Where it started','Add your first date','#e8c4b8','wall'],
+  ['adventures','Our little adventures','Add a chapter date','#b6d9cb','string'],
+  ['favourite-days','The days we keep','Add a chapter date','#c6d4ed','pedestal'],
+  ['everyday-magic','Everyday magic','Add a chapter date','#e9c6d9','cinema'],
+  ['looking-ahead','More of this, please','Add a chapter date','#e9d59e','cluster'],
+  ['letter','Just for you','The best part is still ahead','#c3c8e8','letter'],
+] as const;
+
+export const worldRooms:WorldRoom[]=specs.map(([id,title,dateLabel,wall,style],index)=>{
+  const z=-16*index;
+  const localWalls:RectXZ[]=[
+    {minX:-6.25,maxX:-6,minZ:z-6.25,maxZ:z+6.25},
+    {minX:6,maxX:6.25,minZ:z-6.25,maxZ:z+6.25},
+  ];
+  for(const front of [-1,1]){
+    const wallZ=z+front*6;
+    const closed=(index===0&&front===1)||(index===specs.length-1&&front===-1);
+    if(closed)localWalls.push({minX:-6,maxX:6,minZ:wallZ-.12,maxZ:wallZ+.12});
+    else localWalls.push({minX:-6,maxX:-1.4,minZ:wallZ-.12,maxZ:wallZ+.12},{minX:1.4,maxX:6,minZ:wallZ-.12,maxZ:wallZ+.12});
+  }
+  const positions:Vec3[]=style==='pedestal'?[[0,1.6,z-2.5],[-4.8,2,z-3]]:[[-3.3,2,z-4.8],[3.3,2,z-4.8]];
+  const items:WorldItem[]=style==='letter'?[{id:'final-letter',roomId:id,kind:'letter',position:[0,1.2,z-2.5],rotY:0,src:'',caption:'A letter, just for you'}]:positions.map((position,i)=>({id:`${id}-${i===0?'photo':'extra'}`,roomId:id,kind:'photo',position,rotY:0,src:'/gift/placeholders/memory-card.svg',caption:'A placeholder for a memory you will add.'}));
+  if(style==='cinema'||style==='string')items.push({id:`${id}-video`,roomId:id,kind:'video',position:[0,2,z-5.6],rotY:0,src:'/gift/placeholders/little-moments.mp4',caption:'A synthetic preview clip. Your own video will go here.'});
+  const hearts=Array.from({length:index===0?2:index===6?3:3},(_,i)=>({id:`${id}-heart-${i}`,position:[i%2===0?-3:3,1.1,z+(i===2?-3:2-i*3)] as Vec3}));
+  return {...firstRoom,id,title,theme:{wall,floor:index%2?'#fff2df':'#f4e9d6',accent:index%2?'#cc7268':'#729e88'},index,center:[0,0,z],dateLabel,style,
+    walls:localWalls,floors:[{minX:-6,maxX:6,minZ:z-6,maxZ:z+6}],
+    obstacles:style==='pedestal'||style==='letter'?[{minX:-.65,maxX:.65,minZ:z-3.15,maxZ:z-1.85}]:[],
+    items,hearts,item:{...firstRoom.item,id:items[0].id,position:items[0].position,src:items[0].src,caption:items[0].caption}};
+});
+export const hallFloors:RectXZ[]=worldRooms.slice(0,-1).map(room=>({minX:-1.4,maxX:1.4,minZ:room.center[2]-10,maxZ:room.center[2]-6}));
+export const hallWalls:RectXZ[]=hallFloors.flatMap(f=>[
+  {minX:-1.65,maxX:-1.4,minZ:f.minZ,maxZ:f.maxZ},
+  {minX:1.4,maxX:1.65,minZ:f.minZ,maxZ:f.maxZ},
+]);
+export const worldFloors=[...worldRooms.flatMap(r=>r.floors),...hallFloors];
+export const worldColliders=[...worldRooms.flatMap(r=>[...r.walls,...r.obstacles]),...hallWalls];
+export const worldItems=worldRooms.flatMap(r=>r.items);
+export const allHearts=worldRooms.flatMap(r=>r.hearts);
+export function currentRoomIndex(z:number){return Math.max(0,Math.min(worldRooms.length-1,Math.round(-z/16)));}
+export function nearbyItem(x:number,z:number,yaw:number,pitch:number):WorldItem|null{
+  if(Math.abs(pitch)>.85)return null;
+  let best:WorldItem|null=null,distance=2.5;
+  for(const item of worldItems){
+    const dx=item.position[0]-x,dz=item.position[2]-z,d=Math.hypot(dx,dz);
+    if(d<distance&&d>.01&&(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)/d>.55){best=item;distance=d;}
+  }
+  return best;
+}
+export function activeVideoIds(x:number,z:number,playing:boolean){
+  if(!playing)return [];
+  return worldItems.filter(i=>i.kind==='video').map(i=>({id:i.id,d:Math.hypot(i.position[0]-x,i.position[2]-z)})).filter(i=>i.d<4.5).sort((a,b)=>a.d-b.d).slice(0,2).map(i=>i.id);
+}
