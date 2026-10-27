@@ -37,3 +37,16 @@ The project uses a dark, "cyber-premium" aesthetic with:
 - Vibrant accents (Cyan, Violet, Pink)
 - Glassmorphism for cards and overlays
 - Smooth refined animations suited for high-end feel.
+
+## Birthday Museum
+
+Open `/gift` after `npm run dev` for the explicitly labeled synthetic preview. It includes an entrance, five configurable memory chapters, a letter finale, twenty collectible hearts, two hidden discoveries, and a bonus room. Desktop uses WASD/mouse/E; phones use the on-screen joystick, right-side look, and Interact. The letter is reachable without collecting hearts.
+
+Production stays closed until the actual recipient UID and live Storage verification are configured. Private manifest/media uses authenticated Firebase SDK blob reads, never public download-token links. No personal content is included in the repository.
+
+- [Private account, rules, CORS and content setup](docs/GIFT_SETUP.md)
+- [Measured validation and remaining release prerequisites](docs/GIFT_RELEASE.md)
+- `npm run test:gift` runs meaningful controller/world/privacy/cache tests using Node 24+.
+- `npm run check:gift-media` audits the synthetic image/video budgets.
+
+Supply real personal content only after the live exact-UID rules and CORS fixture checks pass. The existing Vercel project and `gift.` rewrite are reused; no second app/project is required.

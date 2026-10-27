@@ -30,7 +30,7 @@ User explicitly authorized autonomous completion without further approval pauses
 See EXTERNAL-PREREQUISITES.md: actual recipient/live privacy rules, personal content, existing project/domain/deployment and full real-device evidence. No secrets/content/credentials were supplied. No cloud deployment or personal upload done.
 
 ## Evidence
-13 developer tests pass; targeted type/lint and production build pass; synthetic media 43,997 bytes; entire portfolio JS 4,523,908 raw bytes, plus all static media 761,912 bytes. Browser reached and opened finale with zero hearts and tested reveal/close/resume. User accepted Phase 1; device/browser versions unspecified.
+16 developer tests pass; targeted type/lint and production build pass; synthetic media 43,997 bytes; entire portfolio JS 4,524,663 raw bytes, plus all static media 761,912 bytes. Browser reached and opened finale with zero hearts and tested reveal/close/resume. User accepted Phase 1; device/browser versions unspecified.
 
 ## Continuity
 No implementation approvals needed. Dev remains on :3000. Temporary production :3100 used for evidence and should be stopped after preview capture. Resume external release only when real prerequisites become available; do not fabricate success or duplicate completed features. Goal audit count 1.
