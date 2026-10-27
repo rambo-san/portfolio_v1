@@ -13,8 +13,8 @@ test('room lookup stays in bounds and hearts have twenty unique IDs',()=>{
   assert.equal(allHearts.length,20);assert.equal(new Set(allHearts.map(h=>h.id)).size,20);
 });
 test('video scheduler only plays nearby videos while exploring',()=>{
-  assert.deepEqual(activeVideoIds(0,-37.6,false),[]);
-  assert.equal(activeVideoIds(0,-37.6,true).length,1);
+  assert.deepEqual(activeVideoIds(-3,-32,false),[]);
+  assert.equal(activeVideoIds(-3,-32,true).length,1);
   assert.equal(activeVideoIds(100,100,true).length,0);
   for(let z=0;z>-110;z--)assert.ok(activeVideoIds(0,z,true).length<=2);
 });

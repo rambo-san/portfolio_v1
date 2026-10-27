@@ -68,13 +68,13 @@ export const worldRooms:WorldRoom[]=specs.map(([id,title,dateLabel,wall,style],i
     if(closed)localWalls.push({minX:-6,maxX:6,minZ:wallZ-.12,maxZ:wallZ+.12});
     else localWalls.push({minX:-6,maxX:-1.4,minZ:wallZ-.12,maxZ:wallZ+.12},{minX:1.4,maxX:6,minZ:wallZ-.12,maxZ:wallZ+.12});
   }
-  const positions:Vec3[]=style==='pedestal'?[[0,1.6,z-2.5],[-4.8,2,z-3]]:[[-3.3,2,z-4.8],[3.3,2,z-4.8]];
-  const items:WorldItem[]=style==='letter'?[{id:'final-letter',roomId:id,kind:'letter',position:[0,1.2,z-2.5],rotY:0,src:'',caption:'A letter, just for you'}]:positions.map((position,i)=>({id:`${id}-${i===0?'photo':'extra'}`,roomId:id,kind:'photo',position,rotY:0,src:'/gift/placeholders/memory-card.svg',caption:'A placeholder for a memory you will add.'}));
-  if(style==='cinema'||style==='string')items.push({id:`${id}-video`,roomId:id,kind:'video',position:[0,2,z-5.6],rotY:0,src:'/gift/placeholders/little-moments.mp4',caption:'A synthetic preview clip. Your own video will go here.'});
+  const positions:Vec3[]=style==='pedestal'?[[0,1.6,z-2.5],[-4.8,2,z-3]]:style==='cluster'?[[-2.1,2.9,z-2.5],[0,3,z-3],[2.1,2.8,z-2.5]]:[[-3.3,2,z-4.8],[3.3,2,z-4.8]];
+  const items:WorldItem[]=style==='letter'?[{id:'final-letter',roomId:id,kind:'letter',position:[0,1.2,z-2.5],rotY:0,src:'',caption:'A letter, just for you'}]:positions.map((position,i)=>({id:`${id}-${i===0?'photo':'extra'}`,roomId:id,kind:'photo',position,rotY:0,src:`/gift/placeholders/memory-${index%6}.webp`,caption:'A placeholder for a memory you will add.'}));
+  if(style==='cinema'||style==='string')items.push({id:`${id}-video`,roomId:id,kind:'video',position:[-5.7,2,z],rotY:Math.PI/2,src:'/gift/placeholders/little-moments.mp4',caption:'A synthetic preview clip. Your own video will go here.'});
   const hearts=Array.from({length:index===0?2:index===6?3:3},(_,i)=>({id:`${id}-heart-${i}`,position:[i%2===0?-3:3,1.1,z+(i===2?-3:2-i*3)] as Vec3}));
   return {...firstRoom,id,title,theme:{wall,floor:index%2?'#fff2df':'#f4e9d6',accent:index%2?'#cc7268':'#729e88'},index,center:[0,0,z],dateLabel,style,
     walls:localWalls,floors:[{minX:-6,maxX:6,minZ:z-6,maxZ:z+6}],
-    obstacles:style==='pedestal'||style==='letter'?[{minX:-.65,maxX:.65,minZ:z-3.15,maxZ:z-1.85}]:[],
+    obstacles:style==='pedestal'?positions.map(p=>({minX:p[0]-.65,maxX:p[0]+.65,minZ:p[2]-.65,maxZ:p[2]+.65})):style==='letter'?[{minX:-.65,maxX:.65,minZ:z-3.15,maxZ:z-1.85}]:[],
     items,hearts,item:{...firstRoom.item,id:items[0].id,position:items[0].position,src:items[0].src,caption:items[0].caption}};
 });
 export const hallFloors:RectXZ[]=worldRooms.slice(0,-1).map(room=>({minX:-1.4,maxX:1.4,minZ:room.center[2]-10,maxZ:room.center[2]-6}));

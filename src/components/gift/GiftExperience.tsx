@@ -82,6 +82,10 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
     audio.current.music(musicOn&&!musicUrl&&(mode==='playing'||mode==='inspecting'));
     if(backgroundAudio.current){backgroundAudio.current.muted=muted;if(!musicOn||mode==='paused'||mode==='error')backgroundAudio.current.pause();}
   },[musicOn,musicUrl,mode,muted]);
+  useEffect(()=>{
+    const element=backgroundAudio.current;
+    return()=>{if(element){element.pause();element.removeAttribute('src');element.load();}};
+  },[musicUrl]);
   const onCapability=useCallback((supported:boolean)=>{
     setCanRender(supported);
     if(!supported){setErrorMessage('This browser could not start WebGL 2. Try another browser or enable graphics acceleration, then retry.');transition('error');}

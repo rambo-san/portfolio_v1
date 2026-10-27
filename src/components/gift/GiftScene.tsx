@@ -11,6 +11,7 @@ import { PlayerController } from './PlayerController';
 import type { GiftContent } from './content';
 import type { PrivateMediaStore } from './private-media';
 import {Collectibles} from './Collectibles';
+import {WorldPlants} from './WorldPlants';
 
 function BonusDoor({unlocked}:{unlocked:boolean}){
   const hinge=useRef<Group>(null);
@@ -76,7 +77,7 @@ export default function GiftScene(props: SceneProps) {
     {hallFloors.map((f,i)=><mesh key={`hallfloor-${i}`} position={[0,-.12,(f.minZ+f.maxZ)/2]}><boxGeometry args={[2.8,.24,4]}/><meshStandardMaterial color="#eadcc8"/></mesh>)}
     {hallWalls.map((w,i)=><mesh key={`hallwall-${i}`} position={[(w.minX+w.maxX)/2,1.5,(w.minZ+w.maxZ)/2]}><boxGeometry args={[w.maxX-w.minX,3,w.maxZ-w.minZ]}/><meshStandardMaterial color="#d6c5da"/></mesh>)}
     {allRooms.map(room=><WorldRoomView key={room.id} room={room} loaded={loadedRooms.includes(room.index)} nearId={nearId} activeVideos={activeVideos} content={content} media={media} discovered={discovered}/>)}
-    <Collectibles collected={collected}/><BonusDoor unlocked={unlocked}/>
+    <Collectibles collected={collected}/><WorldPlants/><BonusDoor unlocked={unlocked}/>
     <Suspense fallback={null}><Ready onReady={onReady} /></Suspense>
   </Canvas></>;
 }

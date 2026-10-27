@@ -10,6 +10,7 @@ export function GiftGate({recipientUid,configured,allowDemo}:{recipientUid:strin
   const [session,setSession]=useState<{content:GiftContent;media:PrivateMediaStore}|null>(null);
   const [pending,setPending]=useState(configured);
   const [error,setError]=useState('');
+  const [attempt,setAttempt]=useState(0);
   const [email,setEmail]=useState('');const [password,setPassword]=useState('');
   const ownedStore=useRef<PrivateMediaStore|null>(null);
   useEffect(()=>{
@@ -40,7 +41,7 @@ export function GiftGate({recipientUid,configured,allowDemo}:{recipientUid:strin
       });
     })().catch(()=>{if(active){setPending(false);setError('Sign-in is unavailable. Please try again later.');}});
     return()=>{active=false;version++;unsubscribe?.();ownedStore.current?.dispose();ownedStore.current=null;};
-  },[configured,recipientUid]);
+  },[configured,recipientUid,attempt]);
 
   async function login(e:FormEvent){
     e.preventDefault();if(!configured||pending)return;setPending(true);setError('');
@@ -64,7 +65,7 @@ export function GiftGate({recipientUid,configured,allowDemo}:{recipientUid:strin
       <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} disabled={pending}/></label>
       <button className="gift-button" disabled={pending} type="submit">{pending?'Opening your gift…':'Open my gift'}<span aria-hidden="true">↗</span></button>
     </form></>:<p>{allowDemo?'A small preview while the real memories are being prepared.':'This little world is still being prepared. Please come back soon.'}</p>}
-    {error&&<p className="gift-form-error" role="alert">{error}</p>}
+    {error&&<><p className="gift-form-error" role="alert">{error}</p>{configured&&<button className="gift-control-choice" onClick={()=>{setPending(true);setError('');setAttempt(value=>value+1);}}>Try opening again</button>}</>}
     {!configured&&allowDemo&&<button className="gift-button" onClick={()=>setDemo(true)}>Explore the preview<span aria-hidden="true">↗</span></button>}
     {!configured&&allowDemo&&<p className="gift-note">Only synthetic art and editable placeholder words. Your private gift will require sign-in.</p>}
   </section></main>;

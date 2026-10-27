@@ -32,7 +32,7 @@ function Video({url,active}:{url:string;active:boolean}){
     // Each display owns its player, even when two items refer to the same clip.
     const video=document.createElement('video');video.muted=true;video.loop=true;video.playsInline=true;video.preload='auto';video.crossOrigin='anonymous';
     const next=new VideoTexture(video);next.colorSpace=SRGBColorSpace;
-    const ready=()=>setTexture(next);video.addEventListener('loadeddata',ready);video.src=url;video.load();
+    const ready=()=>{next.needsUpdate=true;setTexture(next);};video.addEventListener('loadeddata',ready);video.src=url;video.load();
     return()=>{video.removeEventListener('loadeddata',ready);video.pause();video.removeAttribute('src');video.load();next.dispose();};
   },[url]);
   useEffect(()=>{
@@ -63,6 +63,6 @@ export function MemoryDisplay({item,room,highlighted,active,content,media,discov
     {room.style==='pedestal'&&<mesh position={[0,-1.1,0]}><boxGeometry args={[1.24,1.04,1.24]}/><meshStandardMaterial color="#f4dbbf"/></mesh>}
     <mesh><boxGeometry args={[video?2.7:1.65,video?1.6:2.05,.16]}/><meshStandardMaterial color={highlighted?'#f4b47b':video?'#514354':'#fff6e8'} emissive={highlighted?'#9b6227':'#000000'} emissiveIntensity={.15}/></mesh>
     {url&&<Suspense fallback={null}>{video?<Video url={url} active={active}/>:<Photo url={url}/>}</Suspense>}
-    {room.style==='string'&&<mesh position={[0,1.4,0]}><boxGeometry args={[.025,1,.025]}/><meshStandardMaterial color="#685a54"/></mesh>}
+    {(room.style==='string'||room.style==='cluster')&&<mesh position={[0,1.2,0]}><boxGeometry args={[.025,.8,.025]}/><meshStandardMaterial color="#685a54"/></mesh>}
   </group>;
 }
