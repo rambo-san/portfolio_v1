@@ -6,10 +6,10 @@ import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { PerspectiveCamera } from 'three';
 import type { SceneProps } from './GiftScene';
-import { worldColliders, worldFloors, nearbyItem, currentRoomIndex, activeVideoIds } from './rooms';
+import { worldFloors, nearbyItem, currentRoomIndex, activeVideoIds,collisionForProgress,allHearts } from './rooms';
 import { moveWithCollision, normalizeMovement, simulationDelta } from './collision';
 
-export function PlayerController({ input, playing, onNear, onStep, onRoom, onVideos }: Pick<SceneProps,'input'|'playing'|'onNear'|'onStep'|'onRoom'> & {onVideos:(ids:string[])=>void}) {
+export function PlayerController({ input, playing, onNear, onStep, onRoom, onVideos,collected,unlocked,onCollect }: Pick<SceneProps,'input'|'playing'|'onNear'|'onStep'|'onRoom'|'collected'|'unlocked'|'onCollect'> & {onVideos:(ids:string[])=>void}) {
   const keys = useRef(new Set<string>());
   const motion = useRef({ yaw:0, pitch:0, distance:0, stepDistance:0, near:null as string|null, reset:0,room:0,videos:'' });
   const reducedMotion = useRef(false);
@@ -62,7 +62,7 @@ export function PlayerController({ input, playing, onNear, onStep, onRoom, onVid
     const toX=(target?.position[0]??camera.position.x)-camera.position.x;
     const toZ=(target?.position[2]??camera.position.z)-camera.position.z;
     if(nearId!==state.near){state.near=nearId;onNear(nearId);}
-    const room=currentRoomIndex(camera.position.z);
+    const room=camera.position.x>8?7:currentRoomIndex(camera.position.z);
     if(room!==state.room){state.room=room;onRoom(room);}
     const videos=activeVideoIds(camera.position.x,camera.position.z,playing);
     if(videos.join(',')!==state.videos){state.videos=videos.join(',');onVideos(videos);}
@@ -85,10 +85,11 @@ export function PlayerController({ input, playing, onNear, onStep, onRoom, onVid
     const blend = 1 - Math.exp(-12*dt);
     control.velocityX += (worldX*speed-control.velocityX)*blend;
     control.velocityZ += (worldZ*speed-control.velocityZ)*blend;
-    const next = moveWithCollision(camera.position,{x:control.velocityX*dt,z:control.velocityZ*dt},worldFloors,worldColliders);
+    const next = moveWithCollision(camera.position,{x:control.velocityX*dt,z:control.velocityZ*dt},worldFloors,collisionForProgress(unlocked));
     const travelled = Math.hypot(next.x-camera.position.x,next.z-camera.position.z);
     camera.position.x = next.x; camera.position.z = next.z;
     state.distance += travelled; state.stepDistance += travelled;
+    for(const heart of allHearts){if(!collected.includes(heart.id)&&Math.hypot(camera.position.x-heart.position[0],camera.position.z-heart.position[2])<.7)onCollect(heart.id);}
     if (state.stepDistance > .9) { state.stepDistance = 0; onStep(); }
     const moving = travelled > .0005;
     camera.position.y = 1.65 + (moving && !reducedMotion.current ? Math.sin(state.distance*8)*.018 : 0);

@@ -39,7 +39,7 @@ export const firstRoom: GiftRoom = {
 export const roomColliders = [...firstRoom.walls, ...firstRoom.obstacles];
 
 export type WorldItem = {
-  id:string; roomId:string; kind:'photo'|'video'|'letter'|'egg'|'door';
+  id:string; roomId:string; kind:'photo'|'video'|'letter'|'egg'|'door'|'bonus';
   position:Vec3; rotY:number; src:string; caption:string;
 };
 export type WorldRoom = GiftRoom & {
@@ -100,3 +100,29 @@ export function activeVideoIds(x:number,z:number,playing:boolean){
   if(!playing)return [];
   return worldItems.filter(i=>i.kind==='video').map(i=>({id:i.id,d:Math.hypot(i.position[0]-x,i.position[2]-z)})).filter(i=>i.d<4.5).sort((a,b)=>a.d-b.d).slice(0,2).map(i=>i.id);
 }
+
+// Optional discoveries never alter the main chronological route.
+const secretItems:WorldItem[]=[
+  {id:'moving-painting',roomId:'adventures',kind:'egg',position:[-5.72,1.8,-33],rotY:Math.PI/2,src:'',caption:'Some of the best things are hiding in plain sight. Keep an eye out for little hearts.'},
+  {id:'hidden-plaque',roomId:'looking-ahead',kind:'egg',position:[5.72,1.2,-78],rotY:-Math.PI/2,src:'',caption:'Twenty little hearts. One extra room. The letter is yours either way.'},
+  {id:'bonus-door',roomId:'letter',kind:'door',position:[5.9,1.5,-96],rotY:-Math.PI/2,src:'',caption:'An extra little surprise, for the curious.'},
+];
+for(const item of secretItems){worldRooms.find(r=>r.id===item.roomId)?.items.push(item);worldItems.push(item);}
+const letterRightWall=worldRooms[6].walls[1];
+const splitRight=[{...letterRightWall,maxZ:-97.4},{...letterRightWall,minZ:-94.6}];
+worldRooms[6].walls.splice(1,1,...splitRight);
+worldColliders.splice(worldColliders.indexOf(letterRightWall),1,...splitRight);
+export const bonusDoor:RectXZ={minX:6,maxX:6.25,minZ:-97.4,maxZ:-94.6};
+const bonusWalls:RectXZ[]=[
+  {minX:10,maxX:10.25,minZ:-102,maxZ:-97.4},{minX:10,maxX:10.25,minZ:-94.6,maxZ:-90},
+  {minX:21.75,maxX:22,minZ:-102,maxZ:-90},{minX:10,maxX:22,minZ:-102,maxZ:-101.75},{minX:10,maxX:22,minZ:-90.25,maxZ:-90},
+];
+export const bonusRoom:WorldRoom={...worldRooms[6],id:'bonus',index:7,title:'A little extra',dateLabel:'For the wonderfully curious',center:[16,0,-96],style:'letter',theme:{wall:'#e4bfaa',floor:'#fff0dc',accent:'#aa87b1'},walls:bonusWalls,floors:[{minX:10,maxX:22,minZ:-102,maxZ:-90}],obstacles:[],hearts:[],
+  items:[{id:'bonus-message',roomId:'bonus',kind:'bonus',position:[16,1.2,-98.5],rotY:0,src:'',caption:'You found the extra little surprise.'}]};
+worldItems.push(...bonusRoom.items);
+worldFloors.push(...bonusRoom.floors,{minX:6,maxX:10,minZ:-97.4,maxZ:-94.6});
+worldColliders.push(...bonusWalls,{minX:6,maxX:10,minZ:-97.65,maxZ:-97.4},{minX:6,maxX:10,minZ:-94.6,maxZ:-94.35});
+export const allRooms=[...worldRooms,bonusRoom];
+const lockedColliders=[...worldColliders,bonusDoor];
+export function collisionForProgress(unlocked:boolean){return unlocked?worldColliders:lockedColliders;}
+export function bonusIsUnlocked(collected:ReadonlySet<string>){return allHearts.every(h=>collected.has(h.id));}

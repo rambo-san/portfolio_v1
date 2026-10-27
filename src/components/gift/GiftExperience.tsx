@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import dynamic from 'next/dynamic';
 import { clearInput, createInput, type ExperienceMode } from './controller';
 import { createFootsteps } from './audio';
-import { worldItems,worldRooms,type WorldItem } from './rooms';
+import { worldItems,worldRooms,allRooms,allHearts,bonusIsUnlocked,type WorldItem } from './rooms';
 import { TouchControls } from './TouchControls';
 import { GiftLoading } from './GiftLoading';
 import { GiftErrorBoundary } from './GiftErrorBoundary';
@@ -13,6 +13,7 @@ import type { PrivateMediaStore } from './private-media';
 
 const GiftScene = dynamic(() => import('./GiftScene'), { ssr: false });
 const MemoryViewer=dynamic(()=>import('./MemoryViewer').then(m=>m.MemoryViewer),{ssr:false});
+const LetterViewer=dynamic(()=>import('./LetterViewer').then(m=>m.LetterViewer),{ssr:false});
 
 const touchSnapshot=()=>matchMedia('(pointer: coarse)').matches;
 const serverTouchSnapshot=()=>false;
@@ -36,6 +37,14 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
   const [inspecting,setInspecting]=useState<WorldItem|null>(null);
   const [currentRoom,setCurrentRoom]=useState(0);
   const [loadedRooms,setLoadedRooms]=useState([0,1]);
+  const [collected,setCollected]=useState<string[]>([]);
+  const collectedRef=useRef(new Set<string>());
+  const [discovered,setDiscovered]=useState<string[]>([]);
+  const [pickup,setPickup]=useState(0);
+  const [musicOn,setMusicOn]=useState(true);
+  const [musicUrl,setMusicUrl]=useState('');
+  const backgroundAudio=useRef<HTMLAudioElement>(null);
+  const unlocked=bonusIsUnlocked(new Set(collected));
   const [muted,setMuted] = useState(false);
   const [notice,setNotice] = useState('');
   const [dragLook,setDragLook] = useState(false);
@@ -54,11 +63,25 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
   const onReady = useCallback(() => { if (modeRef.current === 'loading') transition('entering'); },[transition]);
   const onNear = useCallback((id:string|null) => {nearRef.current=worldItems.find(item=>item.id===id)??null;setNear(Boolean(id));setNearId(id);},[]);
   const onRoom=useCallback((index:number)=>{setCurrentRoom(index);setLoadedRooms(previous=>[...new Set([...previous,index,...(index+1<worldRooms.length?[index+1]:[])])]);},[]);
+  const onCollect=useCallback((id:string)=>{
+    if(collectedRef.current.has(id))return;
+    collectedRef.current.add(id);setCollected([...collectedRef.current]);setPickup(value=>value+1);audio.current.pickup();
+  },[]);
+  const onLetterComplete=useCallback(()=>audio.current.celebrate(),[]);
   const onStep = useCallback(() => audio.current.step(),[]);
   const onContextLost = useCallback(() => {
     transition('error'); document.exitPointerLock?.();
   },[transition]);
   const onProgress=useCallback((value:{loaded:number;total:number})=>setProgress(value),[]);
+  useEffect(()=>{
+    if(!media||!content.musicPath)return;
+    let active=true;void media.resolve(content.musicPath).then(url=>{if(active)setMusicUrl(url);}).catch(()=>{});
+    return()=>{active=false;};
+  },[media,content.musicPath]);
+  useEffect(()=>{
+    audio.current.music(musicOn&&!musicUrl&&(mode==='playing'||mode==='inspecting'));
+    if(backgroundAudio.current){backgroundAudio.current.muted=muted;if(!musicOn||mode==='paused'||mode==='error')backgroundAudio.current.pause();}
+  },[musicOn,musicUrl,mode,muted]);
   const onCapability=useCallback((supported:boolean)=>{
     setCanRender(supported);
     if(!supported){setErrorMessage('This browser could not start WebGL 2. Try another browser or enable graphics acceleration, then retry.');transition('error');}
@@ -84,6 +107,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
   const inspect = useCallback(() => {
     if (modeRef.current !== 'playing' || !nearRef.current) return;
     setInspecting(nearRef.current);
+    if(nearRef.current.kind==='egg')setDiscovered(previous=>[...new Set([...previous,nearRef.current!.id])]);
     transition('inspecting'); document.exitPointerLock?.();
   },[transition]);
   const pause = useCallback(() => {
@@ -96,6 +120,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
     setNotice(''); setDragLook(fallback);
     transition('playing');
     void audio.current.start();
+    if(musicOn&&backgroundAudio.current)void backgroundAudio.current.play().catch(()=>{});
     if (touchMode || input.current.inputMode === 'touch' || fallback) return;
     try {
       const requested = surface.current?.requestPointerLock();
@@ -191,10 +216,12 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
       if (e.target instanceof HTMLCanvasElement && performance.now()>ignoreClickUntil.current) inspect();
     }}>
     <div className="gift-scene"><GiftErrorBoundary key={generation} onError={onContextLost}>
-      {canRender && mode!=='error' && <GiftScene input={input} playing={mode==='playing'} highlighted={near && mode==='playing'} nearId={nearId} loadedRooms={loadedRooms} content={content} media={media} onReady={onReady} onNear={onNear} onRoom={onRoom} onStep={onStep} onContextLost={onContextLost} onProgress={onProgress} />}
+      {canRender && mode!=='error' && <GiftScene input={input} playing={mode==='playing'} highlighted={near && mode==='playing'} nearId={nearId} loadedRooms={loadedRooms} content={content} media={media} collected={collected} discovered={discovered} unlocked={unlocked} onCollect={onCollect} onReady={onReady} onNear={onNear} onRoom={onRoom} onStep={onStep} onContextLost={onContextLost} onProgress={onProgress} />}
     </GiftErrorBoundary></div>
     <header className="gift-topline"><span className="gift-wordmark">little world<span aria-hidden="true"> ✳</span></span>
       {mode==='playing' && <div className="gift-hud-actions">
+        <span className="gift-hearts" aria-label={`${collected.length} of ${allHearts.length} hearts collected`}>♥ {collected.length}<span> / {allHearts.length}</span>{pickup>0&&<i key={pickup} className="gift-pickup" aria-hidden="true">+1</i>}</span>
+        <button onClick={()=>{const next=!musicOn;setMusicOn(next);audio.current.music(next&&!musicUrl);if(next&&backgroundAudio.current)void backgroundAudio.current.play().catch(()=>{});}} aria-pressed={musicOn}>{musicOn?'Music on':'Music off'}</button>
         <button onClick={() => { const next=!muted; setMuted(next); audio.current.setMuted(next); }} aria-label={muted?'Turn sound on':'Mute sound'} aria-pressed={muted}>{muted?'Sound off':'Sound on'}</button>
         <button onClick={pause}>Pause <span aria-hidden="true">Ⅱ</span></button>
       </div>}
@@ -209,7 +236,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
     </section>}
     {mode==='playing' && <>
       <div className={`gift-reticle ${near?'is-near':''}`} aria-hidden="true" />
-      <div className="gift-room-label"><span>{currentRoom===0?'STEP INSIDE':`${Math.min(currentRoom,5)} / 5 MEMORIES`}</span><p>{content.rooms[worldRooms[currentRoom].id]?.title??worldRooms[currentRoom].title}</p><small>{content.rooms[worldRooms[currentRoom].id]?.dateLabel??worldRooms[currentRoom].dateLabel}</small></div>
+      <div className="gift-room-label"><span>{currentRoom===0?'STEP INSIDE':currentRoom===7?'A LITTLE EXTRA':currentRoom===6?'JUST FOR YOU':`${currentRoom} / 5 MEMORIES`}</span><p>{content.rooms[allRooms[currentRoom].id]?.title??allRooms[currentRoom].title}</p><small>{content.rooms[allRooms[currentRoom].id]?.dateLabel??allRooms[currentRoom].dateLabel}</small></div>
       {!touchMode && <div className="gift-desktop-hint">W A S D to move <span>·</span> {dragLook?'Drag to look':'Mouse to look'} <span>·</span> Esc to pause</div>}
       {near && !touchMode && <button className="gift-interact" onClick={inspect}><kbd>E</kbd> Take a closer look</button>}
       {touchMode && <TouchControls input={input} near={near} onInteract={inspect} />}
@@ -220,8 +247,11 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
       <button ref={primaryButton} className="gift-button" onClick={() => enter(dragLook)}>{dragLook?'Continue with drag look':'Back to exploring'} <span aria-hidden="true">↗</span></button>
       <button className="gift-control-choice" onClick={()=>{setForcedTouch(!touchMode);input.current.inputMode=touchMode?'mouse':'touch';}}>{touchMode?'Use mouse controls':'Use touch controls'}</button>
     </section></div>}
-    {mode==='inspecting'&&inspecting&&<div className="gift-overlay"><MemoryViewer item={inspecting} content={content} media={media} onClose={()=>transition('paused')}/></div>}
+    {mode==='inspecting'&&inspecting&&<div className="gift-overlay">
+      {inspecting.kind==='letter'||inspecting.kind==='bonus'?<LetterViewer key={inspecting.id} title={inspecting.kind==='bonus'?content.bonus.title:content.letter.title} body={inspecting.kind==='bonus'?content.bonus.body:content.letter.body} signature={inspecting.kind==='bonus'?'':content.letter.signature} onClose={()=>transition('paused')} onComplete={onLetterComplete}/>:inspecting.kind==='egg'||inspecting.kind==='door'?<section className="gift-dialog" role="dialog" aria-modal="true" aria-label="A little discovery"><button autoFocus className="gift-close" onClick={()=>transition('paused')} aria-label="Close discovery">×</button><p className="gift-kicker">A LITTLE DISCOVERY</p><h2>{inspecting.kind==='door'?(unlocked?'The door is open.':'For the curious.'):'You found something.'}</h2><p>{inspecting.kind==='door'?(unlocked?'All twenty hearts. Your extra little surprise is waiting inside.':`Find ${allHearts.length-collected.length} more hearts to open this bonus room. Your letter is waiting in this room, with or without them.`):inspecting.caption}</p></section>:<MemoryViewer item={inspecting} content={content} media={media} onClose={()=>transition('paused')}/>} 
+    </div>}
     {mode==='error' && <div className="gift-overlay"><section className="gift-dialog" role="alert"><h2>A small detour.</h2><p>{errorMessage}</p><button className="gift-button" onClick={()=>void retry()}>Try again</button><button className="gift-control-choice" onClick={()=>window.location.reload()}>Refresh page</button></section></div>}
     {mode!=='playing' && <button className="gift-exit" onClick={() => window.location.assign('/')}>Leave the world</button>}
+    {musicUrl&&<audio ref={backgroundAudio} src={musicUrl} loop preload="metadata"/>}
   </main>;
 }

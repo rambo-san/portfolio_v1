@@ -66,6 +66,20 @@ html[data-app-surface="gift"] body { margin: 0; background: #fff6e8; color: #342
 .gift-preview-banner button { border:0; background:none; color:inherit; text-decoration:underline; }
 .gift-root:has(.gift-preview-banner) .gift-topline { top:max(44px,calc(env(safe-area-inset-top) + 30px)); }
 .gift-signout { position:absolute; z-index:25; left:50%; transform:translateX(-50%); bottom:8px; padding:8px 12px; font-size:11px!important; color:#34263d; background:#fff6e8; border:1px solid #d8c8c5; border-radius:10px; }
+.gift-hearts { position:relative; align-self:center; padding:8px 12px; background:#fff6e8; border-radius:12px; color:#ad4261; font-size:14px; font-weight:600; }
+.gift-hearts > span { color:#66576d; font-size:11px; }
+.gift-pickup { position:absolute; top:0; left:50%; font-style:normal; animation:gift-pickup .8s ease-out forwards; }
+@keyframes gift-pickup { to {transform:translateY(-35px);opacity:0;} }
+.gift-letter { position:relative; width:min(690px,100%); max-height:calc(100dvh - 48px); padding:clamp(32px,6vw,68px); border-radius:20px; background:#fff8ee; overflow:auto; box-shadow:0 15px 100px #34263d25; }
+.gift-letter h2 { font-size:clamp(28px,4vw,42px); line-height:1.15; letter-spacing:-.05em; margin:0 0 30px; font-weight:500; }
+.gift-letter-body { white-space:pre-wrap; font-size:17px; line-height:1.95; min-height:140px; user-select:text; -webkit-user-select:text; }
+.gift-signature { margin:32px 0 0; font-size:20px; font-style:italic; }
+.gift-sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);white-space:nowrap; }
+.gift-confetti { position:absolute; top:0; left:0; right:0; height:100%; overflow:hidden; pointer-events:none; }
+.gift-confetti i { position:absolute; top:-20px; width:8px; height:14px; animation:gift-confetti 2.8s ease-in forwards; }
+@keyframes gift-confetti { to {translate:40px 650px;rotate:460deg;opacity:0;} }
+@media (prefers-reduced-motion:reduce) { .gift-pickup,.gift-confetti { display:none; } }
+@media (max-width:520px) { .gift-hud-actions { gap:5px; } .gift-hud-actions button { padding:8px 10px; font-size:11px; } .gift-wordmark { font-size:16px; } .gift-hearts {padding:8px;font-size:12px;} }
 @media (max-height:500px) { .gift-joystick { width:96px; height:96px; bottom:max(28px,env(safe-area-inset-bottom)); } .gift-touch-hint { display:none; } .gift-touch-interact { bottom:max(46px,env(safe-area-inset-bottom)); } .gift-mode-playing:has(.gift-touch-controls) .gift-room-label { top:auto; bottom:18px; left:50%; transform:translateX(-50%); } }
 @media (pointer:coarse) { .gift-desktop-hint { display:none; } }
 @media (max-width:700px) { .gift-topline { left:20px; right:20px; top:max(20px,env(safe-area-inset-top)); } .gift-room-label { left:20px; } .gift-desktop-hint { font-size:10px; max-width:50%; bottom:24px; } .gift-dialog { padding:32px 24px; } }

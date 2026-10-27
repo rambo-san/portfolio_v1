@@ -1,9 +1,8 @@
 'use client';
 
-import {Suspense,useEffect,useState} from 'react';
-import {useLoader} from '@react-three/fiber';
-import {useVideoTexture} from '@react-three/drei';
-import {SRGBColorSpace,TextureLoader} from 'three';
+import {Suspense,useEffect,useState,useRef} from 'react';
+import {useLoader,useFrame} from '@react-three/fiber';
+import {SRGBColorSpace,TextureLoader,VideoTexture,type Group} from 'three';
 import type {WorldItem,WorldRoom} from './rooms';
 import type {GiftContent} from './content';
 import type {PrivateMediaStore} from './private-media';
@@ -28,19 +27,34 @@ function Photo({url}:{url:string}){
   return <mesh position={[0,0,.091]}><planeGeometry args={[1.45,1.81]}/><meshBasicMaterial map={texture} map-colorSpace={SRGBColorSpace}/></mesh>;
 }
 function Video({url,active}:{url:string;active:boolean}){
-  const texture=useVideoTexture(url,{start:false,muted:true,loop:true,playsInline:true,unsuspend:'loadeddata'});
+  const [texture,setTexture]=useState<VideoTexture|null>(null);
   useEffect(()=>{
+    // Each display owns its player, even when two items refer to the same clip.
+    const video=document.createElement('video');video.muted=true;video.loop=true;video.playsInline=true;video.preload='auto';video.crossOrigin='anonymous';
+    const next=new VideoTexture(video);next.colorSpace=SRGBColorSpace;
+    const ready=()=>setTexture(next);video.addEventListener('loadeddata',ready);video.src=url;video.load();
+    return()=>{video.removeEventListener('loadeddata',ready);video.pause();video.removeAttribute('src');video.load();next.dispose();};
+  },[url]);
+  useEffect(()=>{
+    if(!texture)return;
     const video=texture.image as HTMLVideoElement;
     if(active)void video.play().catch(()=>{/* Full-screen viewer offers explicit native play controls. */});else video.pause();
     return()=>video.pause();
   },[texture,active]);
-  return <mesh position={[0,0,.091]}><planeGeometry args={[2.5,1.4]}/><meshBasicMaterial map={texture} toneMapped={false}/></mesh>;
+  return <mesh position={[0,0,.091]}><planeGeometry args={[2.5,1.4]}/><meshBasicMaterial map={texture} color={texture?'#ffffff':'#514354'} toneMapped={false}/></mesh>;
 }
 
-export function MemoryDisplay({item,room,highlighted,active,content,media}:{item:WorldItem;room:WorldRoom;highlighted:boolean;active:boolean;content:GiftContent;media?:PrivateMediaStore}){
+export function MemoryDisplay({item,room,highlighted,active,content,media,discovered}:{item:WorldItem;room:WorldRoom;highlighted:boolean;active:boolean;content:GiftContent;media?:PrivateMediaStore;discovered:boolean}){
   const {url}=useMemoryUrl(item,content,media);
+  const painting=useRef<Group>(null);
+  useFrame((_,dt)=>{if(painting.current)painting.current.rotation.y+=(item.rotY+(discovered ? .65 : 0)-painting.current.rotation.y)*(1-Math.exp(-5*dt));});
   const video=item.kind==='video';
-  if(item.kind==='letter')return <group position={item.position}>
+  if(item.kind==='door')return null;
+  if(item.kind==='egg')return <group position={item.position} rotation={[0,item.rotY,0]} ref={painting}>
+    <mesh><boxGeometry args={[item.id==='hidden-plaque'?.65:1.2,item.id==='hidden-plaque'?.4:1.4,.12]}/><meshStandardMaterial color={highlighted?'#e9bb58':'#b38a6f'}/></mesh>
+    <mesh position={[0,0,.1]}><icosahedronGeometry args={[.22,0]}/><meshStandardMaterial color={discovered?'#f16d65':'#fff0d9'}/></mesh>
+  </group>;
+  if(item.kind==='letter'||item.kind==='bonus')return <group position={item.position}>
     <mesh position={[0,-.65,0]}><boxGeometry args={[1.3,1.1,1.3]}/><meshStandardMaterial color="#d9b58b"/></mesh>
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.06,0]}><boxGeometry args={[.75,.5,.05]}/><meshStandardMaterial color={highlighted?'#ffc56e':'#fff6e8'}/></mesh>
     <mesh position={[0,.02,0]}><sphereGeometry args={[.08,8,6]}/><meshStandardMaterial color="#f16d65"/></mesh>
