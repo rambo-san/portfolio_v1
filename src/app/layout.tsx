@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from 'next/headers';
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
@@ -16,6 +17,16 @@ const geistMono = Geist_Mono({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
+  if ((await headers()).get('x-app-surface') === 'gift') {
+    return {
+      title: 'A little world for you',
+      description: 'A small place to explore, one step at a time.',
+      robots: { index: false, follow: false },
+      openGraph: { title: 'A little world for you', images: [] },
+      twitter: { card: 'summary', title: 'A little world for you', images: [] },
+      icons: { icon: '/gift/placeholders/memory-card.svg' },
+    };
+  }
   const config = await getSiteConfig();
 
   return {
@@ -49,6 +60,15 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  if ((await headers()).get('x-app-surface') === 'gift') {
+    return (
+      <html lang="en" data-app-surface="gift">
+        <body className={`${geistSans.variable} ${geistMono.variable}`}>
+          {children}
+        </body>
+      </html>
+    );
+  }
   const config = await getSiteConfig();
 
   // Helper to convert hex to RGB space-separated string for Tailwind
