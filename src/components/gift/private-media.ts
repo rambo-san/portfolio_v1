@@ -4,6 +4,7 @@ import { initializeApp, getApps } from 'firebase/app';
 import { getAuth, browserSessionPersistence, setPersistence } from 'firebase/auth';
 import { getStorage, getBlob, ref } from 'firebase/storage';
 import { assertPrivatePath, parseGiftContent } from './content';
+import {SessionBlobCache} from './media-cache';
 
 let servicesPromise:ReturnType<typeof initializeServices>|undefined;
 async function initializeServices(){
@@ -16,11 +17,9 @@ async function initializeServices(){
 export function giftServices(){return servicesPromise??=initializeServices();}
 
 export class PrivateMediaStore {
-  private urls=new Map<string,Promise<string>>();
-  private owned=new Set<string>();
   private disposed=false;
-  private revision=0;
-  constructor(private readonly uid:string){}
+  private cache:SessionBlobCache;
+  constructor(private readonly uid:string){this.cache=new SessionBlobCache(path=>this.blob(path));}
   async blob(path:string,maxBytes=20*1024*1024){
     assertPrivatePath(path,this.uid);
     const {auth,storage}=await giftServices();
@@ -31,22 +30,13 @@ export class PrivateMediaStore {
   }
   resolve(path:string){
     assertPrivatePath(path,this.uid);
-    let pending=this.urls.get(path);
-    if(!pending){
-      const revision=this.revision;
-      pending=this.blob(path).then(blob=>{
-        if(this.disposed||revision!==this.revision)throw new Error('This media attempt has ended.');
-        const url=URL.createObjectURL(blob);this.owned.add(url);return url;
-      }).catch(error=>{if(this.urls.get(path)===pending)this.urls.delete(path);throw error;});
-      this.urls.set(path,pending);
-    }
-    return pending;
+    return this.cache.resolve(path);
   }
   async content(){
     const blob=await this.blob(`gift/${this.uid}/content.json`,1024*1024);
     return parseGiftContent(JSON.parse(await blob.text()),this.uid);
   }
-  cachedUrls(){return [...this.owned];}
-  resetCache(){this.revision++;for(const url of this.owned)URL.revokeObjectURL(url);this.owned.clear();this.urls.clear();}
-  dispose(){this.disposed=true;this.resetCache();}
+  cachedUrls(){return this.cache.urls();}
+  resetCache(){this.cache.reset();}
+  dispose(){this.disposed=true;this.cache.dispose();}
 }
