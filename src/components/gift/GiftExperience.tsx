@@ -126,11 +126,12 @@ export function GiftExperience() {
         }
         return;
       }
-      if (e.target instanceof HTMLElement && e.target.closest('button,input,textarea,[contenteditable="true"]')) return;
-      if (e.code === 'KeyE' && !e.repeat) { e.preventDefault(); inspect(); }
       if (e.code === 'Escape') {
         if (modeRef.current === 'inspecting') transition('paused'); else pause();
+        return;
       }
+      if (e.target instanceof HTMLElement && e.target.closest('input,textarea,[contenteditable="true"]')) return;
+      if (e.code === 'KeyE' && !e.repeat) { e.preventDefault(); inspect(); }
     };
     const resize = () => { clearInput(input.current); mouseDrag.current = null; };
     window.addEventListener('blur',blur); window.addEventListener('resize',resize);
@@ -179,6 +180,7 @@ export function GiftExperience() {
       }
     }}
     onPointerCancel={e => { if(mouseDrag.current?.id===e.pointerId){mouseDrag.current=null;clearInput(input.current);} }}
+    onLostPointerCapture={e => { if(mouseDrag.current?.id===e.pointerId){mouseDrag.current=null;input.current.yaw=input.current.pitch=0;} }}
     onClick={e => {
       if (e.target instanceof HTMLCanvasElement && performance.now()>ignoreClickUntil.current) inspect();
     }}>
