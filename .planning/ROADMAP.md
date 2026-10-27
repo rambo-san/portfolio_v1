@@ -31,11 +31,11 @@ Add a private birthday experience to the existing portfolio without disrupting i
 Plans:
 **Wave 1**
 
-- [ ] 01-01-PLAN.md — Isolated gift route, host rewrite and placeholder entry.
+- [x] 01-01-PLAN.md — Isolated gift route, host rewrite and placeholder entry.
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 01-02-PLAN.md — Procedural room, collision, desktop controller and movement feel.
+- [x] 01-02-PLAN.md — Procedural room, collision, desktop controller and movement feel.
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -100,7 +100,7 @@ Execution order: 1 → 2 → 3 → 4. Coarse granularity and sequential plans; r
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Isolated Walkable Foundation | 0/3 | Planned | - |
+| 1. Isolated Walkable Foundation | 2/3 | Code implemented; manual device check pending | - |
 | 2. Private Access and Memory Timeline | 0/TBD | Not started | - |
 | 3. Playful Discoveries and Letter Finale | 0/TBD | Not started | - |
 | 4. Personal Content and Release Verification | 0/TBD | Not started | - |
