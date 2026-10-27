@@ -1,12 +1,14 @@
 ---
 phase: 01-isolated-walkable-foundation
 plan: "03"
-status: awaiting-human-verification
+status: resolved-user-approved
 checkpoint: 3
 tasks_implemented: [1, 2]
 ---
 
 # Manual Device Checkpoint
+
+**Resolved:** User reported "it worked / u can proceed" and then explicitly authorized autonomous completion without further pauses. Original checkpoint instructions below retained for history; 01-03-SUMMARY.md records completion. Device/browser versions were not supplied.
 
 Plan 01-03's implementation tasks are committed. Its final blocking human-verification task remains open; no completion SUMMARY.md is created until that task resolves, as the plan explicitly requires. Do not replay implementation or mark the phase verified just because code commits exist.
 

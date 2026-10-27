@@ -1,5 +1,5 @@
 {
-  "mode": "interactive",
+  "mode": "yolo",
   "granularity": "coarse",
   "parallelization": false,
   "commit_docs": true,
@@ -9,8 +9,8 @@
     "plan_check": false,
     "verifier": false,
     "nyquist_validation": false,
-    "auto_advance": false,
-    "_auto_chain_active": false
+    "auto_advance": true,
+    "_auto_chain_active": true
   },
   "ship": { "pr_body_sections": [] }
 }
