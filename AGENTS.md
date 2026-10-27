@@ -15,7 +15,7 @@ A private, walkable birthday gift for the owner's partner, added to the existing
 - **Performance:** Load current media on demand and lazy-prefetch only the next room; keep loaded textures/videos cached. Add room unloading/backtrack reload only if device tests show memory problems. Stop media and clear private references on sign-out/unmount. Max two videos playing, DPR around 1.5-2, no real-time shadows; first load target under about 10 MB before personal media.
 - **Media:** WebP images at max 1024 px side (2048 for selected hero shots); MP4/H.264 clips at 720p and <=15 seconds.
 - **Schedule:** No Day 1-6 schedule. Exact birthday deadline remains open and must not be inferred from the initialization date.
-- **Workflow:** Four broad phases, coarse granularity, sequential execution; research, plan-check, and automated verifier off. Final verification is manual real-device testing. Planning tracked in Git; manual approval before implementation. Use current model; no model overrides requested.
+- **Workflow:** User explicitly authorized autonomous completion of all phases without further approval pauses on 2026-10-27. Four broad phases, coarse/sequential work; research, plan-check and automated verifier off. Record missing real-device/cloud/content evidence honestly instead of waiting for routine approvals. Planning tracked in Git. Current model, no model overrides requested.
 <!-- GSD:project-end -->
 
 <!-- GSD:stack-start source:research/STACK.md -->
@@ -33,7 +33,7 @@ Phase 1 uses non-personal placeholders from public/. At the start of Phase 2, us
 
 No physics engine, Blender, extra app, or generic auth package is required. AABB collision and procedural geometry are locked brief decisions.
 
-Confidence: high for installed versions and integration points (source inspection); implementation details and deployed service configuration require phase research and verification.
+Confidence: high for installed versions and integration points (source inspection). User disabled further research; implementation and deployed configuration require direct verification instead. Source checks are now recorded in docs/GIFT_RELEASE.md, with live-service gaps explicit.
 <!-- GSD:stack-end -->
 
 <!-- GSD:conventions-start source:CONVENTIONS.md -->

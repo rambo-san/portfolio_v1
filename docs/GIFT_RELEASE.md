@@ -1,0 +1,31 @@
+# Gift Release Evidence
+
+**Date:** 2026-10-27
+**State:** All feature source and synthetic preview implemented; real private release prerequisites outstanding.
+
+## Verified locally
+
+- TypeScript and targeted gift/proxy/scripts lint pass. Root layout retains three pre-existing Date.now purity lint errors; no unrelated cleanup.
+- Production build compiles and generates all existing routes successfully.
+- Thirteen meaningful tests pass: walls/corners/door seam/floor boundaries/large deltas, exact private path/manifest checks, complete zero-heart main route, twenty unique hearts, bonus door locked/unlocked, bounded nearby video schedule.
+- Production HTTP regression: gift root/host 200, unconfigured gift closed with no preview button, spoofed surface header on /login rejected as presentation override, home/login/arcade/newui/newuiv2/wedding 200, fixture 200 and upload API GET 405 preserved.
+- Home initial 21 script references contain neither gift-scene nor gift-gate signatures.
+- All 56 production JS chunks across the entire portfolio sum to 4,523,908 bytes raw / 1,425,167 bytes gzip. All built static media/fonts add 761,912 bytes. Synthetic gift fixtures add 43,997 bytes. This conservative whole-build upper bound is below 10 MiB before personal media; not a fabricated network/FPS measurement.
+- Six synthetic WebP photos: 512x640, 5,514-5,844 bytes each. Synthetic H.264 clip: 640x360, 8 seconds, 9,286 bytes. Media audit script passes.
+- DPR capped 1.5, no realtime shadows, plants/leaves and twenty hearts instanced. Only current/next room media loaded, previous cache retained. No room eviction added without device evidence.
+- Stable production browser walkthrough crossed all five chapters and reached/opened the letter with zero hearts. Close/Resume and immediate Reveal full letter worked. In-app browser pointer-lock denial falls back to drag look.
+- Earlier browser asset-failure test showed recovery UI and successful Retry after restoring the synthetic fixture.
+
+## What is not verified
+
+- Her actual Firebase account/UID or sign-in.
+- Live bucket UID rules, CORS, recipient success and anonymous/unrelated denial. Scripts/templates exist; no credentials were available to deploy or validate them.
+- Actual private photo/video/letter/music content; none supplied and none uploaded.
+- Existing Vercel project/domain ownership, gift DNS/HTTPS, exact birthday deadline or real production deployment.
+- Final full private journey on real iOS Safari, Android and laptop. User accepted Phase 1, without device/browser details. Browser automation is not a substitute for physical-device evidence.
+
+## Ready tools
+
+See [GIFT_SETUP.md](GIFT_SETUP.md). Generate exact-UID rule/CORS snippets, verify a synthetic access fixture, then and only then upload personal content. Generate the private content template with `node --experimental-strip-types scripts/gift-content-template.mjs` after setting the actual UID. Validate resized media with `node scripts/gift-check-media.mjs PATH`. Never commit tokens or personal files.
+
+Development preview: http://localhost:3000/gift (synthetic only). Production is closed unless recipient/live-rule configuration is explicitly set; local production demo was tested with a temporary process-only allow-demo flag. No Vercel deployment was performed.

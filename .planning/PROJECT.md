@@ -16,6 +16,9 @@ Existing capabilities observed in source, not newly runtime-verified:
 - Next.js App Router portfolio with Firebase configuration, authentication, and configurable content.
 - Independent pages and host-based rewrites already exist for the wedding invitation.
 - React Three Fiber, drei, Three.js, Framer Motion, and GSAP are installed.
+- Phase 1 isolated room/controls accepted by the user on 2026-10-27; exact device/browser versions unspecified.
+- Config-built entrance, five memory rooms, letter destination and optional bonus room implemented; production-browser walkthrough reached the letter with zero hearts and tested full-text reveal.
+- Source privacy boundary, room/media scheduling, procedural sound, instanced hearts/props and media budgets tested locally. Live Firebase/production deployment remain unverified.
 
 ### Active
 
@@ -51,7 +54,7 @@ Firebase authentication and Storage initialization exist. However, `src/lib/fire
 - **Performance:** Load current media on demand and lazy-prefetch only the next room; keep loaded textures/videos cached. Add room unloading/backtrack reload only if device tests show memory problems. Stop media and clear private references on sign-out/unmount. Max two videos playing, DPR around 1.5-2, no real-time shadows; first load target under about 10 MB before personal media.
 - **Media:** WebP images at max 1024 px side (2048 for selected hero shots); MP4/H.264 clips at 720p and <=15 seconds.
 - **Schedule:** No Day 1-6 schedule. Exact birthday deadline remains open and must not be inferred from the initialization date.
-- **Workflow:** Four broad phases, coarse granularity, sequential execution; research, plan-check, and automated verifier off. Final verification is manual real-device testing. Planning tracked in Git; manual approval before implementation. Use current model; no model overrides requested.
+- **Workflow:** User explicitly authorized autonomous completion of all phases without further approval pauses on 2026-10-27. Four broad phases, coarse/sequential work; research, plan-check and automated verifier off. Record missing real-device/cloud/content evidence honestly instead of waiting for routine approvals. Planning tracked in Git. Current model, no model overrides requested.
 
 ## Key Decisions
 
@@ -82,6 +85,8 @@ Firebase authentication and Storage initialization exist. However, `src/lib/fire
 - Availability of iOS, Android, and laptop devices for final checks.
 
 Placeholders are acceptable for development. Missing personal content does not block phase planning; production delivery requires real content and account/domain setup.
+
+All feature source is now implemented with explicit synthetic placeholders. See `docs/GIFT_RELEASE.md` for measured evidence and `.planning/EXTERNAL-PREREQUISITES.md` for the remaining real private-release conditions. The project is not falsely marked deployed or personally complete.
 
 ## If Blocked
 

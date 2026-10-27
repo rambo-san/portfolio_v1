@@ -1,74 +1,36 @@
 ---
 gsd_state_version: 1.0
 milestone: v1.0
-milestone_name: milestone
-status: ready_to_plan
-stopped_at: Phase 1 complete (3/3) — ready to discuss Phase 2
-last_updated: 2026-10-27T17:28:15.479Z
-last_activity: 2026-10-27 -- Phase 1 planning complete
+milestone_name: Birthday Museum
+status: external_prerequisites_pending
+stopped_at: All source phases implemented; real private release needs external identity/content/deployment/device evidence.
+last_updated: 2026-10-27
 progress:
   total_phases: 4
-  completed_phases: 0
-  total_plans: 3
-  completed_plans: 3
-  percent: 0
+  completed_phases: 2
+  total_plans: 10
+  completed_plans: 10
 ---
 
 # Project State
 
 ## Project Reference
-
-See: .planning/PROJECT.md (updated 2026-10-27)
-
-**Core value:** Recipient privately explores shared memories on phone or laptop and always reaches the letter.
-**Current focus:** Phase 2 — private access and memory timeline
+See PROJECT.md and docs/GIFT_RELEASE.md. Core value: privately explore memories on phone/laptop and always reach the personal letter.
 
 ## Current Position
+Phase: 4 of 4 (release preparation)
+Status: Feature source implemented; external release gates pending
+Source plans: 10/10 implementation/preparation artifacts; this does not mean all production requirements passed.
+Last activity: 2026-10-27 — production build/tests/media audit and zero-heart browser finale verified.
 
-Phase: 2 of 4 (private access and memory timeline)
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-10-27
+## Decisions
+User explicitly authorized autonomous completion without further approval pauses. Research/plan-check/verifier remain off. Same repo/Vercel project. Exact recipient UID/getBlob/CORS, no download-token URLs, no personal upload before live rules. Local synthetic demo; unconfigured production closed. Letter never heart-gated. No schedule block or unjustified media eviction.
 
-Progress: 2/3 plans closed; Plan 01-03 code complete, human checkpoint open. No phase verified yet.
+## Remaining External Work
+See EXTERNAL-PREREQUISITES.md: actual recipient/live privacy rules, personal content, existing project/domain/deployment and full real-device evidence. No secrets/content/credentials were supplied. No cloud deployment or personal upload done.
 
-## Performance Metrics
+## Evidence
+13 developer tests pass; targeted type/lint and production build pass; synthetic media 43,997 bytes; entire portfolio JS 4,523,908 raw bytes, plus all static media 761,912 bytes. Browser reached and opened finale with zero hearts and tested reveal/close/resume. User accepted Phase 1; device/browser versions unspecified.
 
-- Total plans completed: 5
-- Average duration: Not available
-- Total execution time: 0 hours
-
-## Accumulated Context
-
-### Decisions
-
-Locked product decisions are recorded in PROJECT.md and original BRIEF.md.
-
-- Same repo/project, isolated gift route, recipient Firebase auth, private media, config-built first-person rooms.
-- Four broad phases, coarse/sequential work, research/plan-check/automated verifier off, manual final real-device verification, documents tracked, manual implementation approval.
-- Phase 1 public placeholders only. Phase 2 begins with auth, recipient-UID rules and bucket CORS; no real personal uploads before rules are live and fixture checks pass.
-- Private SDK getBlob/getBytes or verifying API route; never getDownloadURL token URLs. Lazy-prefetch next room, retain loaded media unless device evidence requires eviction.
-- No Day 1-6 schedule; retain cut order only if blocked.
-- No branch created or switched; no deployment performed.
-
-### Pending Todos
-
-- Collect real laptop/phone device and browser results; resolve Plan 01-03 checkpoint before completion summary.
-- Supply name, account identity, private content, domain, and birthday date/time before release.
-
-### Blockers/Concerns
-
-- Existing upload helper returns public Vercel Blob URLs; gift media needs separate private delivery.
-- Existing root providers and theme injection are inherited by nested routes; isolate all effects, not just navbar/footer.
-- Storage rules must exclude unrelated portfolio accounts; authenticated-only access is insufficient for this shared project.
-- Cloud provisioning, production domain access, and real-device tests remain unverified.
-
-## Deferred Items
-
-None formally deferred. Follow the documented cut order only with an explicit scope update.
-
-## Session Continuity
-
-Last session: 2026-10-27 (Asia/Calcutta)
-Stopped at: Plan 01-03 task 3 manual device checkpoint; dev server remains on port 3000.
-Resume file: .planning/phases/01-isolated-walkable-foundation/01-03-CHECKPOINT.md
+## Continuity
+No implementation approvals needed. Dev remains on :3000. Temporary production :3100 used for evidence and should be stopped after preview capture. Resume external release only when real prerequisites become available; do not fabricate success or duplicate completed features. Goal audit count 1.

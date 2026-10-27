@@ -8,7 +8,7 @@ Add a private birthday experience to the existing portfolio without disrupting i
 
 - [x] **Phase 1: Isolated Walkable Foundation** - Explore one isolated room with public placeholders on laptop and phone. (completed 2026-10-27)
 - [ ] **Phase 2: Private Access and Memory Timeline** - Establish recipient-only access first, then explore five configurable memory rooms.
-- [ ] **Phase 3: Playful Discoveries and Letter Finale** - Collect hearts, find secrets, and always reach the personal letter.
+- [x] **Phase 3: Playful Discoveries and Letter Finale** - Collect hearts, find secrets, and always reach the personal letter.
 - [ ] **Phase 4: Personal Content and Release Verification** - Replace placeholders, verify devices and budgets, and deliver privately.
 
 ## Phase Details
@@ -54,7 +54,11 @@ Plans:
 4. Videos play muted inline near the user, pause out of range, support explicit unmute/manual-play fallback, and never exceed two active players.
 5. Current-room media loads when needed and only the immediately next room is prefetched. Previously loaded textures/videos may remain cached for backtracking; room unloading/reload machinery is added only if a device test demonstrates memory problems. Sign-out/unmount still clears private references and stops media.
 
-**Plans:** TBD
+**Plans:** 3 sequential source plans, implemented.
+
+- [x] 02-01 Recipient access and private SDK delivery
+- [x] 02-02 Chronological world and config
+- [x] 02-03 Photo/video media integration
 
 ### Phase 3: Playful Discoveries and Letter Finale
 
@@ -69,7 +73,10 @@ Plans:
 4. Letter viewer supports typewriter reveal, immediate full-text reveal, and confetti at completion without trapping controls.
 5. Background/finale music supports mute and graceful blocked-audio behavior; exploration works with sound unavailable.
 
-**Plans:** TBD
+**Plans:** 2 sequential source plans, implemented.
+
+- [x] 03-01 Hearts, discoveries and bonus room
+- [x] 03-02 Unconditional letter and soundscape
 
 ### Phase 4: Personal Content and Release Verification
 
@@ -84,7 +91,10 @@ Plans:
 4. Real iOS Safari, Android browser, and laptop pass sign-in through letter, rotation, audio fallback, media errors, refresh, and sign-out checks.
 5. Gift HTTPS domain works in the same Vercel project; anonymous and unrelated-account asset requests are denied, gift is unlinked/noindex with neutral previews, public routes pass regression checks, and a fresh device completes the journey before the agreed deadline.
 
-**Plans:** TBD
+**Plans:** 2 sequential source plans, implemented.
+
+- [x] 04-01 Asset budgets and instancing
+- [x] 04-02 Content/release preparation and evidence
 
 ## If Blocked
 
@@ -101,8 +111,12 @@ Execution order: 1 → 2 → 3 → 4. Coarse granularity and sequential plans; r
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Isolated Walkable Foundation | 3/3 | Complete    | 2026-10-27 |
-| 2. Private Access and Memory Timeline | 0/TBD | Not started | - |
-| 3. Playful Discoveries and Letter Finale | 0/TBD | Not started | - |
-| 4. Personal Content and Release Verification | 0/TBD | Not started | - |
+| 2. Private Access and Memory Timeline | 3/3 source | Live recipient/rules/CORS verification pending | - |
+| 3. Playful Discoveries and Letter Finale | 2/2 | Source verified; placeholder content | 2026-10-27 |
+| 4. Personal Content and Release Verification | 2/2 preparation | External content/deployment/device gates pending | - |
 
 **Roadmap review:** Revised and approved by the user on 2026-10-27. Proceed with placeholder-only Phase 1 planning; implementation remains a separate step.
+
+## Current Release Gates
+
+Implementation progressed autonomously by explicit user instruction on 2026-10-27. Phase 2 live privacy checks and Phase 4 real personal content, domain/deployment, deadline and final real-device checks remain required. No live credentials or recipient identity were supplied. Production defaults closed. This is not a completed private production release. See docs/GIFT_RELEASE.md and .planning/EXTERNAL-PREREQUISITES.md.

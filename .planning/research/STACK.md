@@ -10,4 +10,4 @@ Phase 1 uses non-personal placeholders from public/. At the start of Phase 2, us
 
 No physics engine, Blender, extra app, or generic auth package is required. AABB collision and procedural geometry are locked brief decisions.
 
-Confidence: high for installed versions and integration points (source inspection); implementation details and deployed service configuration require phase research and verification.
+Confidence: high for installed versions and integration points (source inspection). User disabled further research; implementation and deployed configuration require direct verification instead. Source checks are now recorded in docs/GIFT_RELEASE.md, with live-service gaps explicit.
