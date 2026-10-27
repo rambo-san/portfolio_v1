@@ -15,7 +15,6 @@ function Plant({ position }: { position: [number, number, number] }) {
 
 export function Room({ highlighted }: { highlighted: boolean }) {
   const texture = useLoader(TextureLoader, firstRoom.item.src);
-  texture.colorSpace = SRGBColorSpace;
   return <group>
     {firstRoom.floors.map((f,i) => <mesh key={`floor-${i}`} position={[(f.minX+f.maxX)/2,-.12,(f.minZ+f.maxZ)/2]}>
       <boxGeometry args={[f.maxX-f.minX,.24,f.maxZ-f.minZ]} /><meshStandardMaterial color={i ? '#c8e6d0' : firstRoom.theme.floor} />
@@ -37,7 +36,7 @@ export function Room({ highlighted }: { highlighted: boolean }) {
     <mesh position={[0,1.77,-2.5]}><icosahedronGeometry args={[.22,0]} /><meshStandardMaterial color="#ffe799" flatShading /></mesh>
     {[-1,1].map(side => <group key={side} position={[side*3.45,2.12,-5.83]}>
       <mesh><boxGeometry args={[1.9,2.35,.16]} /><meshStandardMaterial color="#fff6e8" /></mesh>
-      <mesh position={[0,0,.091]}><planeGeometry args={[1.66,2.075]} /><meshBasicMaterial map={texture} /></mesh>
+      <mesh position={[0,0,.091]}><planeGeometry args={[1.66,2.075]} /><meshBasicMaterial map={texture} map-colorSpace={SRGBColorSpace} /></mesh>
     </group>)}
     <group position={[-5.8,2.25,0]} rotation={[0,Math.PI/2,0]}>
       <mesh><cylinderGeometry args={[1.1,1.1,.12,40]} /><meshStandardMaterial color="#fff6e8" /></mesh>
