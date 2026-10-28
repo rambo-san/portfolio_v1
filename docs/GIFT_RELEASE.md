@@ -33,3 +33,9 @@ Development preview: http://localhost:3000/gift (synthetic only). Production is 
 Final privacy-cache audit adds three passing race/lifetime cases: deduplicated downloads, URL revocation on sign-out, rejection of late work after reset, and preservation of a fresh retry when an old request rejects. Scene retry clears failed image-loader entries and stale private bytes; this is error recovery, not speculative room eviction.
 
 Responsive follow-up (2026-10-28): the synthetic entrance fits a 390x844 portrait viewport. Multi-touch input simulation is unsupported by this in-app browser; no multi-touch pass is claimed. Temporary viewport/touch emulation overrides were reset. Real phone testing remains required.
+
+## Modern gallery and games follow-up (2026-10-28)
+
+Added concrete/walnut architecture, deep beveled frames, track fixtures, bounded warm exhibit lighting, gallery UI, optional quiz console/photo puzzle/memory-clue box, session keepsake collection and protected game-manifest validation. No new third-party packages, external textures/fonts, cloud saves or personal uploads. Existing private-release gates remain open.
+
+21 developer tests currently pass, including five new game/schema tests covering legacy manifests, private-path/reference rejection, retries, puzzle shuffling/swaps, arbitrary clue discovery order, correct box answers, explicit assisted completion, reward idempotence and fresh-session reset. TypeScript and targeted gift lint pass. Final combined build/browser results are recorded in Phase 6 verification. Desktop screenshots and responsive viewport checks supplement, but cannot replace, final private iOS/Android/laptop acceptance.
