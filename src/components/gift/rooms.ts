@@ -83,7 +83,7 @@ export const hallWalls:RectXZ[]=hallFloors.flatMap(f=>[
   {minX:1.4,maxX:1.65,minZ:f.minZ,maxZ:f.maxZ},
 ]);
 export const worldFloors=[...worldRooms.flatMap(r=>r.floors),...hallFloors];
-export const worldColliders=[...worldRooms.flatMap(r=>[...r.walls,...r.obstacles]),...hallWalls];
+export const worldColliders=[...worldRooms.flatMap(r=>[...r.walls,...r.obstacles]),...hallWalls,...worldRooms.filter(r=>r.index>0&&r.index<6).map(r=>({minX:2.65,maxX:4.75,minZ:r.center[2]+2.6,maxZ:r.center[2]+3.4}))];
 export const worldItems=worldRooms.flatMap(r=>r.items);
 export const allHearts=worldRooms.flatMap(r=>r.hearts);
 export function currentRoomIndex(z:number){return Math.max(0,Math.min(worldRooms.length-1,Math.round(-z/16)));}

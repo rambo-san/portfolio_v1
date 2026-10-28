@@ -1,5 +1,6 @@
 'use client';
 
+import {useGalleryMaterials} from './GalleryMaterials';
 import {Suspense,useEffect,useState,useRef} from 'react';
 import {useLoader,useFrame} from '@react-three/fiber';
 import {SRGBColorSpace,TextureLoader,VideoTexture,type Group} from 'three';
@@ -24,7 +25,7 @@ export function useMemoryUrl(item:WorldItem,content:GiftContent,media?:PrivateMe
 function Photo({url}:{url:string}){
   const texture=useLoader(TextureLoader,url);
   useEffect(()=>()=>{if(url.startsWith('blob:')){texture.dispose();useLoader.clear(TextureLoader,url);}},[texture,url]);
-  return <mesh position={[0,0,.091]}><planeGeometry args={[1.45,1.81]}/><meshBasicMaterial map={texture} map-colorSpace={SRGBColorSpace}/></mesh>;
+  return <mesh position={[0,0,.161]}><planeGeometry args={[1.45,1.81]}/><meshBasicMaterial map={texture} map-colorSpace={SRGBColorSpace}/></mesh>;
 }
 function Video({url,active}:{url:string;active:boolean}){
   const [texture,setTexture]=useState<VideoTexture|null>(null);
@@ -41,11 +42,12 @@ function Video({url,active}:{url:string;active:boolean}){
     if(active)void video.play().catch(()=>{/* Full-screen viewer offers explicit native play controls. */});else video.pause();
     return()=>video.pause();
   },[texture,active]);
-  return <mesh position={[0,0,.091]}><planeGeometry args={[2.5,1.4]}/><meshBasicMaterial map={texture} color={texture?'#ffffff':'#514354'} toneMapped={false}/></mesh>;
+  return <mesh position={[0,0,.161]}><planeGeometry args={[2.5,1.4]}/><meshBasicMaterial map={texture} color={texture?'#ffffff':'#514354'} toneMapped={false}/></mesh>;
 }
 
 export function MemoryDisplay({item,room,highlighted,active,content,media,discovered}:{item:WorldItem;room:WorldRoom;highlighted:boolean;active:boolean;content:GiftContent;media?:PrivateMediaStore;discovered:boolean}){
   const {url}=useMemoryUrl(item,content,media);
+  const materials=useGalleryMaterials();
   const painting=useRef<Group>(null);
   useFrame((_,dt)=>{if(painting.current)painting.current.rotation.y+=(item.rotY+(discovered ? .65 : 0)-painting.current.rotation.y)*(1-Math.exp(-5*dt));});
   const video=item.kind==='video';
@@ -55,13 +57,15 @@ export function MemoryDisplay({item,room,highlighted,active,content,media,discov
     <mesh position={[0,0,.1]}><icosahedronGeometry args={[.22,0]}/><meshStandardMaterial color={discovered?'#f16d65':'#fff0d9'}/></mesh>
   </group>;
   if(item.kind==='letter'||item.kind==='bonus')return <group position={item.position}>
-    <mesh position={[0,-.65,0]}><boxGeometry args={[1.3,1.1,1.3]}/><meshStandardMaterial color="#d9b58b"/></mesh>
+    <mesh position={[0,-.65,0]}><boxGeometry args={[1.3,1.1,1.3]}/><meshStandardMaterial color="#58402c" roughness={.5}/></mesh>
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.06,0]}><boxGeometry args={[.75,.5,.05]}/><meshStandardMaterial color={highlighted?'#ffc56e':'#fff6e8'}/></mesh>
     <mesh position={[0,.02,0]}><sphereGeometry args={[.08,8,6]}/><meshStandardMaterial color="#f16d65"/></mesh>
   </group>;
   return <group position={item.position} rotation={[0,item.rotY,room.style==='cluster'?.08:0]}>
-    {room.style==='pedestal'&&<mesh position={[0,-1.1,0]}><boxGeometry args={[1.24,1.04,1.24]}/><meshStandardMaterial color="#f4dbbf"/></mesh>}
-    <mesh><boxGeometry args={[video?2.7:1.65,video?1.6:2.05,.16]}/><meshStandardMaterial color={highlighted?'#f4b47b':video?'#514354':'#fff6e8'} emissive={highlighted?'#9b6227':'#000000'} emissiveIntensity={.15}/></mesh>
+    {room.style==='pedestal'&&<mesh position={[0,-1.1,0]}><boxGeometry args={[1.24,1.04,1.24]}/><meshStandardMaterial color="#605c53" roughness={.8}/></mesh>}
+    <mesh><boxGeometry args={[video?2.8:1.8,video?1.7:2.2,.26]}/><meshStandardMaterial color={highlighted?'#b89c67':'#302a22'} emissive={highlighted?'#9b6227':'#000000'} emissiveIntensity={.15}/></mesh>
+    <mesh position={[0,0,.14]}><boxGeometry args={[video?2.6:1.6,video?1.5:2,.025]}/><meshStandardMaterial color="#e8e0d1" roughness={.9}/></mesh>
+    <mesh position={[0,-(video?.96:1.2),.02]} material={materials.metal}><boxGeometry args={[.55,.1,.025]}/></mesh>
     {url&&<Suspense fallback={null}>{video?<Video url={url} active={active}/>:<Photo url={url}/>}</Suspense>}
     {(room.style==='string'||room.style==='cluster')&&<mesh position={[0,1.2,0]}><boxGeometry args={[.025,.8,.025]}/><meshStandardMaterial color="#685a54"/></mesh>}
   </group>;

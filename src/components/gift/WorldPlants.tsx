@@ -11,14 +11,14 @@ export function WorldPlants(){
     const dummy=new Object3D();
     placements.forEach(([x,z],i)=>{
       dummy.position.set(x,.25,z);dummy.scale.set(1,1,1);dummy.updateMatrix();pots.current?.setMatrixAt(i,dummy.matrix);
-      dummy.position.set(x,.9,z);dummy.scale.setScalar(.6);dummy.updateMatrix();leaves.current?.setMatrixAt(i*2,dummy.matrix);leaves.current?.setColorAt(i*2,new Color('#83b89d'));
-      dummy.position.set(x+.15,1.3,z);dummy.scale.setScalar(.35);dummy.updateMatrix();leaves.current?.setMatrixAt(i*2+1,dummy.matrix);leaves.current?.setColorAt(i*2+1,new Color('#4f896f'));
+      dummy.position.set(x,.9,z);dummy.scale.setScalar(.6);dummy.updateMatrix();leaves.current?.setMatrixAt(i*2,dummy.matrix);leaves.current?.setColorAt(i*2,new Color('#52715a'));
+      dummy.position.set(x+.15,1.3,z);dummy.scale.setScalar(.35);dummy.updateMatrix();leaves.current?.setMatrixAt(i*2+1,dummy.matrix);leaves.current?.setColorAt(i*2+1,new Color('#314b3c'));
     });
     if(pots.current)pots.current.instanceMatrix.needsUpdate=true;
     if(leaves.current){leaves.current.instanceMatrix.needsUpdate=true;if(leaves.current.instanceColor)leaves.current.instanceColor.needsUpdate=true;}
   },[placements]);
   return <>
-    <instancedMesh ref={pots} args={[undefined,undefined,placements.length]} frustumCulled={false}><cylinderGeometry args={[.32,.23,.5,7]}/><meshStandardMaterial color="#d7a47e" flatShading/></instancedMesh>
+    <instancedMesh ref={pots} args={[undefined,undefined,placements.length]} frustumCulled={false}><cylinderGeometry args={[.32,.23,.5,7]}/><meshStandardMaterial color="#565249" flatShading/></instancedMesh>
     <instancedMesh ref={leaves} args={[undefined,undefined,placements.length*2]} frustumCulled={false}><icosahedronGeometry args={[1,0]}/><meshStandardMaterial flatShading/></instancedMesh>
   </>;
 }
