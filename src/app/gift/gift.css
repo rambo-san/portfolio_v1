@@ -230,3 +230,5 @@ html[data-app-surface="gift"],html[data-app-surface="gift"] body {background:#24
 .gift-map-graphic text {font-size:7px;}
 .gift-map-graphic .gift-map-clue-number {font-size:4.8px;}
 @media(max-height:500px){.gift-minimap .gift-map-graphic{height:82px}.gift-minimap .gift-map-distance,.gift-minimap .gift-map-kicker{display:none}.gift-minimap .gift-map-guidance strong{font-size:9px;max-height:28px;overflow:hidden}}
+/* Keep the compact map trigger finger-sized in landscape too. */
+@media(max-height:500px){.gift-minimap-open{min-height:44px}}
