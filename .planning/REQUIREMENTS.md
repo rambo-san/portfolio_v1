@@ -117,9 +117,9 @@ All feature source is implemented. Checked boxes indicate developer/user-accepte
 
 
 ## Follow-up requirements — 2026-10-28
-- [ ] VIS-01: Believable modern gallery geometry/materials: concrete, dark wood, thick frames and substantial furnishings. Phase 5.
-- [ ] VIS-02: Dramatic warm exhibit lighting with readable navigation and bounded mobile rendering cost. Phase 5.
-- [ ] VIS-03: Coherent responsive gallery interface preserving all controls/accessibility/recovery. Phase 5.
+- [x] VIS-01: Believable modern gallery geometry/materials: concrete, dark wood, thick frames and substantial furnishings. Phase 5.
+- [x] VIS-02: Dramatic warm exhibit lighting with readable navigation and bounded mobile rendering cost. Phase 5.
+- [x] VIS-03: Coherent responsive gallery interface preserving all controls/accessibility/recovery. Phase 5.
 - [ ] GAME-01: Optional configurable relationship MCQs with feedback and gentle assistance. Phase 6.
 - [ ] GAME-02: Accessible tap/keyboard photo puzzle with hints and assisted reveal. Phase 6.
 - [ ] GAME-03: Keepsake box solved from three discoverable memory clues. Phase 6.

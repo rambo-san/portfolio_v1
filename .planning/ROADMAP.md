@@ -126,7 +126,7 @@ Implementation progressed autonomously by explicit user instruction on 2026-10-2
 
 These additions follow the user brainstorming choices. Planning is authorized; this request does not auto-start implementation. Prior source history and outstanding Phase 2/4 live-release gates remain unchanged. Synthetic development is independent of those external gates; final release must include the checks below.
 
-- [ ] **Phase 5: Modern Gallery** — believable concrete/dark-wood architecture, focused warm lighting, revised gallery UI.
+- [x] **Phase 5: Modern Gallery** — believable concrete/dark-wood architecture, focused warm lighting, revised gallery UI.
 - [ ] **Phase 6: Memory Games** — optional quiz console, photo puzzle table and memory-clue keepsake box.
 
 ### Phase 5: Modern Gallery
