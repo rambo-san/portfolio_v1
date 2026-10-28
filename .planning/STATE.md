@@ -6,9 +6,9 @@ status: external_prerequisites_pending
 stopped_at: All source phases implemented; real private release needs external identity/content/deployment/device evidence.
 last_updated: 2026-10-28
 progress:
-  total_phases: 4
+  total_phases: 6
   completed_phases: 2
-  total_plans: 10
+  total_plans: 14
   completed_plans: 10
 ---
 
@@ -34,4 +34,9 @@ See EXTERNAL-PREREQUISITES.md: actual recipient/live privacy rules, personal con
 
 ## Continuity
 No implementation approvals needed. Dev remains on :3000. Temporary production :3100 used for evidence and should be stopped after preview capture. Resume external release only when real prerequisites become available; do not fabricate success or duplicate completed features. Goal audit count 3; external prerequisites revalidated and goal blocked pending actual inputs/access.
+
+
+
+## Follow-up planning — 2026-10-28
+User selected warm realistic modern museum (concrete/dark wood/spotlights), diegetic optional quiz/puzzle/keepsake-box games, equal romance/teasing, free duration, gentle hints/skip and optional memories/keepsakes. Phases 5 and 6 now have contexts, UI contracts and four executable sequential plans. Research and checker remain disabled. This is planning only; do not auto-execute based on old auto-advance settings. Next implementation entry: $gsd-execute-phase 5 when requested. Existing goal remains blocked on external release prerequisites; planning these additions does not resolve or reset those gates.
 

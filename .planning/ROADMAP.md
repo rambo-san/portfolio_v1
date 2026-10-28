@@ -120,3 +120,35 @@ Execution order: 1 → 2 → 3 → 4. Coarse granularity and sequential plans; r
 ## Current Release Gates
 
 Implementation progressed autonomously by explicit user instruction on 2026-10-27. Phase 2 live privacy checks and Phase 4 real personal content, domain/deployment, deadline and final real-device checks remain required. No live credentials or recipient identity were supplied. Production defaults closed. This is not a completed private production release. See docs/GIFT_RELEASE.md and .planning/EXTERNAL-PREREQUISITES.md.
+
+
+## Follow-up: Modern Gallery and Memory Games (planned 2026-10-28)
+
+These additions follow the user brainstorming choices. Planning is authorized; this request does not auto-start implementation. Prior source history and outstanding Phase 2/4 live-release gates remain unchanged. Synthetic development is independent of those external gates; final release must include the checks below.
+
+- [ ] **Phase 5: Modern Gallery** — believable concrete/dark-wood architecture, focused warm lighting, revised gallery UI.
+- [ ] **Phase 6: Memory Games** — optional quiz console, photo puzzle table and memory-clue keepsake box.
+
+### Phase 5: Modern Gallery
+**Goal:** Replace the paper-diorama appearance with a warm modern gallery, preserving comfortable mobile exploration.
+**Depends on:** Existing Phase 1-4 source implementation; external release gates remain open.
+**Requirements:** VIS-01, VIS-02, VIS-03
+**Success Criteria:**
+1. Concrete, walnut, substantial frames/plinths and restrained metal details read as physical objects in same-view before/after screenshots.
+2. Warm focused exhibit lighting and contact shading preserve readable art and clear routes with capped DPR, no default real-time shadows and bounded light/resource use.
+3. Entry/HUD/viewers match the gallery, work at desktop/portrait/landscape, and retain keyboard/touch/reduced-motion/error handling.
+**Plans:** 2 sequential plans: 05-01 materials/architecture/light; 05-02 interface/responsive verification.
+
+### Phase 6: Memory Games
+**Goal:** Offer three gentle optional activities discovered inside the museum, rewarding extra memories without restricting exploration.
+**Depends on:** Phase 5 source completion
+**Requirements:** GAME-01, GAME-02, GAME-03, GAME-04, GAME-05
+**Success Criteria:**
+1. Configurable untimed MCQs give playful feedback, hints, retry and optional assisted reveal.
+2. A phone-friendly photo puzzle supports tap/keyboard tile swapping, reference hints and reliable completion.
+3. Three memory clues can be discovered in any order and used to open an optional keepsake box, with hints/assisted reveal.
+4. Each game can be skipped/closed, retains session progress and reveals optional photos/messages/keepsakes once; overlays correctly pause movement and restore focus.
+5. Personal game content and rewards use the protected manifest/media store; sign-out clears state; a zero-game, zero-heart journey still reaches the complete letter.
+**Plans:** 2 sequential plans: 06-01 quiz/puzzle/private game foundation; 06-02 clue box/rewards/integration.
+
+Follow-up execution: 5 -> 6, then rerun the existing Phase 4 release checklist against the expanded experience. No new schedule or fabricated live-device acceptance.
