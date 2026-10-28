@@ -10,7 +10,7 @@ import {useGalleryMaterials} from './GalleryMaterials';
 function ExhibitLight({x,z,side}:{x:number;z:number;side:number}){
   const target=useMemo(()=>new Object3D(),[]);
   useEffect(()=>{target.position.set(x+side*3.5,1.6,z-4.8);},[target,x,z,side]);
-  return <><primitive object={target}/><spotLight position={[x+side*2.4,3.65,z-1]} target={target} color="#ffdbad" intensity={32} distance={12} angle={.55} penumbra={.7} decay={2}/></>;
+  return <><primitive object={target}/><spotLight position={[x+side*2.4,3.65,z-1]} target={target} color="#ffe7c7" intensity={32} distance={12} angle={.55} penumbra={.7} decay={2}/></>;
 }
 export function WorldRoomView({room,loaded,nearId,activeVideos,content,media,discovered,lit}:{room:WorldRoom;loaded:boolean;nearId:string|null;activeVideos:string[];content:GiftContent;media?:PrivateMediaStore;discovered:string[];lit:boolean}){
   const z=room.center[2],x=room.center[0];const materials=useGalleryMaterials();
@@ -22,12 +22,12 @@ export function WorldRoomView({room,loaded,nearId,activeVideos,content,media,dis
     <mesh position={[x,4.07,z]}><boxGeometry args={[12,.14,12]}/><meshStandardMaterial color="#a7a297" roughness={1}/></mesh>
     {[-1,1].map(side=><group key={side}>
       <mesh position={[x+side*2.4,3.84,z]} material={materials.metal}><boxGeometry args={[.08,.08,9]}/></mesh>
-      {[-3,0,3].map(offset=><group key={offset} position={[x+side*2.4,3.64,z+offset]} rotation={[.55,0,side*.35]}><mesh material={materials.metal}><cylinderGeometry args={[.13,.13,.32,12]}/></mesh><mesh position={[0,-.165,0]}><circleGeometry args={[.105,12]}/><meshStandardMaterial color="#fff2db" emissive="#ffd29a" emissiveIntensity={2}/></mesh></group>)}
+      {[-3,0,3].map(offset=><group key={offset} position={[x+side*2.4,3.64,z+offset]} rotation={[.55,0,side*.35]}><mesh material={materials.metal}><cylinderGeometry args={[.13,.13,.32,24]}/></mesh><mesh position={[0,-.166,0]} rotation={[Math.PI/2,0,0]}><circleGeometry args={[.108,32]}/><meshStandardMaterial color="#fff2db" emissive="#ffd29a" emissiveIntensity={2}/></mesh></group>)}
       <mesh position={[x+side*5.86,2,z]}><boxGeometry args={[.025,3.8,.025]}/><meshStandardMaterial color="#ffe7bf" emissive="#ffcb80" emissiveIntensity={1}/></mesh>
       {lit&&<ExhibitLight x={x} z={z} side={side}/>}
     </group>)}
-    {lit&&<pointLight position={[x,3.2,z+2]} color="#ffe8c8" intensity={13} distance={10} decay={2}/>}
-    <mesh position={[x,.008,z-2.5]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[1.15,32]}/><meshBasicMaterial color="#17130e" transparent opacity={.12} depthWrite={false}/></mesh>
+    {lit&&<pointLight position={[x,3.2,z+2]} color="#fff0dc" intensity={13} distance={10} decay={2}/>}
+    <mesh position={[x-2.5,.008,z-2.5]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[1.15,32]}/><meshBasicMaterial color="#17130e" transparent opacity={.12} depthWrite={false}/></mesh>
     {room.index>0&&room.index<6&&<group position={[x-3.7,0,z+3]}><mesh position={[0,.48,0]} material={materials.wood}><boxGeometry args={[2,.14,.65]}/></mesh>{[-.75,.75].map(a=><mesh key={a} position={[a,.22,0]} material={materials.metal}><boxGeometry args={[.08,.44,.5]}/></mesh>)}<mesh position={[0,.007,0]}><boxGeometry args={[2.1,.01,.8]}/><meshBasicMaterial color="#17130e" transparent opacity={.16}/></mesh></group>}
     {loaded&&room.items.map(item=>item.kind==='game'||item.kind==='clue'?(content.games?<GameDisplay key={item.id} item={item} highlighted={nearId===item.id}/>:null):<MemoryDisplay key={item.id} item={item} room={room} highlighted={nearId===item.id} active={activeVideos.includes(item.id)} content={content} media={media} discovered={discovered.includes(item.id)}/>)}
   </group>;

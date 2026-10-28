@@ -7,11 +7,12 @@ import { useFrame } from '@react-three/fiber';
 import type { PerspectiveCamera } from 'three';
 import type { SceneProps } from './GiftScene';
 import { worldFloors, nearbyItem, currentRoomIndex, activeVideoIds,collisionForProgress,allHearts } from './rooms';
+import {lookStep,pointerLookDelta,discardStaleKeys} from './controller';
 import { moveWithCollision, normalizeMovement, simulationDelta } from './collision';
 
-export function PlayerController({ input, playing, onNear, onStep, onRoom, onVideos,collected,unlocked,onCollect }: Pick<SceneProps,'input'|'playing'|'onNear'|'onStep'|'onRoom'|'collected'|'unlocked'|'onCollect'> & {onVideos:(ids:string[])=>void}) {
-  const keys = useRef(new Set<string>());
-  const motion = useRef({ yaw:0, pitch:0, distance:0, stepDistance:0, near:null as string|null, reset:0,room:0,videos:'' });
+export function PlayerController({ input, playing, onNear, onStep, onRoom, onVideos,collected,unlocked,onCollect,pose }: Pick<SceneProps,'input'|'playing'|'onNear'|'onStep'|'onRoom'|'collected'|'unlocked'|'onCollect'|'pose'> & {onVideos:(ids:string[])=>void}) {
+  const keys = useRef(new Map<string,number>());
+  const motion = useRef({ yaw:0, pitch:0,targetYaw:0,targetPitch:0, distance:0, stepDistance:0, near:null as string|null, reset:0,room:0,videos:'' });
   const reducedMotion = useRef(false);
 
   useEffect(() => {
@@ -25,22 +26,22 @@ export function PlayerController({ input, playing, onNear, onStep, onRoom, onVid
     const down = (e: KeyboardEvent) => {
       if (!playing || (e.target instanceof HTMLElement && e.target.closest('input,textarea,[contenteditable="true"]'))) return;
       if (['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) {
-        e.preventDefault(); keys.current.add(e.code);
+        e.preventDefault(); keys.current.set(e.code,input.current.resetVersion);
       }
     };
     const up = (e: KeyboardEvent) => { keys.current.delete(e.code); };
     const look = (e: MouseEvent) => {
       if (playing && document.pointerLockElement) {
-        input.current.yaw -= e.movementX * .002;
-        input.current.pitch -= e.movementY * .002;
+        const delta=pointerLookDelta(e.movementX,e.movementY,.002);
+        input.current.yaw+=delta.yaw;input.current.pitch+=delta.pitch;
       }
     };
     const reset = () => keys.current.clear();
     document.addEventListener('keydown', down); document.addEventListener('keyup', up);
-    document.addEventListener('mousemove', look); window.addEventListener('blur', reset);
+    document.addEventListener('mousemove', look); window.addEventListener('blur', reset);window.addEventListener('resize',reset);document.addEventListener('visibilitychange',reset);
     return () => {
       document.removeEventListener('keydown', down); document.removeEventListener('keyup', up);
-      document.removeEventListener('mousemove', look); window.removeEventListener('blur', reset); reset();
+      document.removeEventListener('mousemove', look); window.removeEventListener('blur', reset);window.removeEventListener('resize',reset);document.removeEventListener('visibilitychange',reset); reset();
     };
   }, [input, playing]);
 
@@ -49,14 +50,22 @@ export function PlayerController({ input, playing, onNear, onStep, onRoom, onVid
     const state = motion.current;
     const control = input.current;
     if (state.reset !== control.resetVersion) {
-      keys.current.clear(); state.reset = control.resetVersion; state.stepDistance = 0;
+      discardStaleKeys(keys.current,control.resetVersion);state.reset = control.resetVersion; state.stepDistance = 0;
     }
     if (playing) {
-      state.yaw += control.yaw;
-      state.pitch = Math.max(-1.39,Math.min(1.39,state.pitch + control.pitch));
+      const look=lookStep({yaw:state.targetYaw,pitch:state.targetPitch},control);
+      state.targetYaw=look.yaw;state.targetPitch=look.pitch;
+      const blend=1-Math.exp(-28*dt);state.yaw+=(state.targetYaw-state.yaw)*blend;state.pitch+=(state.targetPitch-state.pitch)*blend;
+    }else{state.targetYaw=state.yaw;state.targetPitch=state.pitch;
     }
     control.yaw = control.pitch = 0;
+    if(control.relocate){
+      const destination=control.relocate;control.relocate=undefined;discardStaleKeys(keys.current,control.resetVersion);
+      camera.position.set(destination.x,1.65,destination.z);state.yaw=state.targetYaw=destination.yaw;state.pitch=state.targetPitch=0;
+      control.velocityX=control.velocityZ=0;
+    }
     camera.rotation.set(state.pitch,state.yaw,0,'YXZ');
+    pose.current.x=camera.position.x;pose.current.z=camera.position.z;pose.current.yaw=state.yaw;pose.current.pitch=state.pitch;
     const target=nearbyItem(camera.position.x,camera.position.z,state.yaw,state.pitch);
     const near=Boolean(target),nearId=target?.id??null;
     const toX=(target?.position[0]??camera.position.x)-camera.position.x;
@@ -87,6 +96,8 @@ export function PlayerController({ input, playing, onNear, onStep, onRoom, onVid
     control.velocityZ += (worldZ*speed-control.velocityZ)*blend;
     const next = moveWithCollision(camera.position,{x:control.velocityX*dt,z:control.velocityZ*dt},worldFloors,collisionForProgress(unlocked));
     const travelled = Math.hypot(next.x-camera.position.x,next.z-camera.position.z);
+    if(Math.abs(next.x-camera.position.x)<.00001)control.velocityX=0;
+    if(Math.abs(next.z-camera.position.z)<.00001)control.velocityZ=0;
     camera.position.x = next.x; camera.position.z = next.z;
     state.distance += travelled; state.stepDistance += travelled;
     for(const heart of allHearts){if(!collected.includes(heart.id)&&Math.hypot(camera.position.x-heart.position[0],camera.position.z-heart.position[2])<.7)onCollect(heart.id);}

@@ -2,11 +2,12 @@
 
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
-import { clearInput, createInput, type ExperienceMode } from './controller';
+import { clearInput, createInput, pointerLookDelta,type PlayerPose,type ExperienceMode } from './controller';
 import { createFootsteps } from './audio';
-import { worldItems,worldRooms,allRooms,allHearts,bonusIsUnlocked,type WorldItem } from './rooms';
+import { worldItems,worldRooms,allRooms,allHearts,bonusIsUnlocked,safeRoomEntry,type WorldItem } from './rooms';
 import {newGameSession,type GameSession} from './game-state';
 import type {GameViewId} from './GameViewer';
+import {GalleryMap} from './GalleryMap';
 import { TouchControls } from './TouchControls';
 import { GiftLoading } from './GiftLoading';
 import { GiftErrorBoundary } from './GiftErrorBoundary';
@@ -31,6 +32,9 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
   const [mode,setMode] = useState<ExperienceMode>('loading');
   const modeRef = useRef<ExperienceMode>('loading');
   const input = useRef(createInput());
+  const pose=useRef<PlayerPose>({x:0,z:3,yaw:0,pitch:0});
+  const [mapOpen,setMapOpen]=useState(false);
+  const [navigationGoal,setNavigationGoal]=useState('next');
   const surface = useRef<HTMLElement>(null);
   const primaryButton = useRef<HTMLButtonElement>(null);
   const audio = useRef(createFootsteps());
@@ -62,9 +66,12 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
   const [errorMessage,setErrorMessage]=useState('The 3D view was interrupted. Try again to reopen your world.');
 
   const transition = useCallback((next: ExperienceMode) => {
-    clearInput(input.current); mouseDrag.current = null;
+    const drag=mouseDrag.current;mouseDrag.current=null;
+    if(drag&&surface.current?.hasPointerCapture(drag.id))surface.current.releasePointerCapture(drag.id);
+    clearInput(input.current);
     modeRef.current = next; setMode(next);
   },[]);
+  const openMap=useCallback(()=>{setMapOpen(true);transition('paused');document.exitPointerLock?.();},[transition]);
   const onReady = useCallback(() => { if (modeRef.current === 'loading') transition('entering'); },[transition]);
   const onNear = useCallback((id:string|null) => {const item=worldItems.find(item=>item.id===id)??null;const available=item&&(!['game','clue'].includes(item.kind)||Boolean(content.games));nearRef.current=available?item:null;setNear(Boolean(available));setNearId(available?id:null);},[content.games]);
   const onRoom=useCallback((index:number)=>{setCurrentRoom(index);setLoadedRooms(previous=>[...new Set([...previous,index,...(index+1<worldRooms.length?[index+1]:[])])]);},[]);
@@ -168,14 +175,18 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
         }
         return;
       }
-      if (e.code === 'Escape') {
+      if(e.code==='KeyM'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!(e.target instanceof HTMLElement&&e.target.closest('input,textarea,select,[contenteditable="true"]'))){
+        if(modeRef.current==='playing')openMap();else if(modeRef.current==='paused')setMapOpen(v=>!v);return;
+      }
+      if(e.code==='KeyR'&&modeRef.current==='playing'&&!e.repeat){input.current.relocate={x:pose.current.x,z:pose.current.z,yaw:0};return;}
+      if (e.code === 'Escape') {setMapOpen(false);
         if (modeRef.current === 'inspecting') {setGameView(null);transition('paused');} else pause();
         return;
       }
       if (e.target instanceof HTMLElement && e.target.closest('input,textarea,[contenteditable="true"]')) return;
       if (e.code === 'KeyE' && !e.repeat) { e.preventDefault(); inspect(); }
     };
-    const resize = () => { clearInput(input.current); mouseDrag.current = null; };
+    const resize = () => {const drag=mouseDrag.current;mouseDrag.current=null;if(drag&&surface.current?.hasPointerCapture(drag.id))surface.current.releasePointerCapture(drag.id);clearInput(input.current);};
     window.addEventListener('blur',blur); window.addEventListener('resize',resize);
     document.addEventListener('visibilitychange',visibility);
     document.addEventListener('pointerlockchange',locked); document.addEventListener('pointerlockerror',lockError);
@@ -189,18 +200,18 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
       document.removeEventListener('pointerlockchange',locked); document.removeEventListener('pointerlockerror',lockError);
       document.removeEventListener('keydown',key);
     };
-  },[inspect,pause,transition]);
+  },[inspect,pause,transition,openMap]);
 
   useEffect(() => {
-    if (mode === 'entering' || mode === 'paused') primaryButton.current?.focus();
+    if (mode === 'entering' || mode === 'paused'&&!mapOpen) primaryButton.current?.focus();
     else if (mode === 'playing') { primaryButton.current?.blur(); surface.current?.focus({preventScroll:true}); }
-  },[mode]);
+  },[mode,mapOpen]);
 
   return <main ref={surface} className={`gift-experience gift-mode-${mode}`} tabIndex={-1}
     onPointerDown={e => {
       input.current.inputMode = e.pointerType === 'touch' ? 'touch' : 'mouse';
       if(e.pointerType==='touch')setForcedTouch(true);
-      if (modeRef.current === 'playing' && dragLook && e.pointerType === 'mouse' && e.target instanceof HTMLCanvasElement) {
+      if (modeRef.current === 'playing' && dragLook && e.pointerType === 'mouse' && e.button===0 && !document.pointerLockElement && e.target instanceof HTMLCanvasElement) {
         mouseDrag.current = {id:e.pointerId,x:e.clientX,y:e.clientY,travel:0};
         e.currentTarget.setPointerCapture(e.pointerId);
       }
@@ -208,9 +219,10 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
     onPointerMove={e => {
       const drag = mouseDrag.current;
       if (!drag || drag.id !== e.pointerId || modeRef.current !== 'playing') return;
+      if(e.buttons!==1){mouseDrag.current=null;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);return;}
       const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
       drag.travel+=Math.hypot(dx,dy); drag.x=e.clientX; drag.y=e.clientY;
-      input.current.yaw-=dx*.004; input.current.pitch-=dy*.004;
+      const delta=pointerLookDelta(dx,dy);input.current.yaw+=delta.yaw; input.current.pitch+=delta.pitch;
     }}
     onPointerUp={e => {
       const drag=mouseDrag.current;
@@ -226,13 +238,14 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
       if (e.target instanceof HTMLCanvasElement && performance.now()>ignoreClickUntil.current) inspect();
     }}>
     <div className="gift-scene"><GiftErrorBoundary key={generation} onError={onContextLost}>
-      {canRender && mode!=='error' && <GiftScene input={input} playing={mode==='playing'} highlighted={near && mode==='playing'} nearId={nearId} loadedRooms={loadedRooms} content={content} media={media} collected={collected} discovered={discovered} unlocked={unlocked} onCollect={onCollect} onReady={onReady} onNear={onNear} onRoom={onRoom} onStep={onStep} onContextLost={onContextLost} onProgress={onProgress} />}
+      {canRender && mode!=='error' && <GiftScene input={input} pose={pose} playing={mode==='playing'} highlighted={near && mode==='playing'} nearId={nearId} loadedRooms={loadedRooms} content={content} media={media} collected={collected} discovered={discovered} unlocked={unlocked} onCollect={onCollect} onReady={onReady} onNear={onNear} onRoom={onRoom} onStep={onStep} onContextLost={onContextLost} onProgress={onProgress} />}
     </GiftErrorBoundary></div>
     <header className="gift-topline"><span className="gift-wordmark">little world<span aria-hidden="true"> ✳</span></span>
       {mode==='playing' && <div className="gift-hud-actions">
         <span className="gift-hearts" aria-label={`${collected.length} of ${allHearts.length} hearts collected`}>♥ {collected.length}<span> / {allHearts.length}</span>{pickup>0&&<i key={pickup} className="gift-pickup" aria-hidden="true">+1</i>}</span>
         <button onClick={()=>{const next=!musicOn;setMusicOn(next);audio.current.music(next&&!musicUrl);if(next&&backgroundAudio.current)void backgroundAudio.current.play().catch(()=>{});}} aria-pressed={musicOn}>{musicOn?'Music on':'Music off'}</button>
         <button onClick={() => { const next=!muted; setMuted(next); audio.current.setMuted(next); }} aria-label={muted?'Turn sound on':'Mute sound'} aria-pressed={muted}>{muted?'Sound off':'Sound on'}</button>
+        <button onClick={openMap} aria-label="Map and hints">Map</button>
         <button onClick={pause}>Pause <span aria-hidden="true">Ⅱ</span></button>
       </div>}
     </header>
@@ -245,16 +258,20 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
       {mode==='loading' && <GiftLoading progress={progress} />}
     </section>}
     {mode==='playing' && <>
+      <GalleryMap pose={pose} room={currentRoom} content={content} clues={gameState.clues} unlocked={unlocked} onOpen={openMap} onClose={()=>{}} onRecover={()=>{}} onRecenter={()=>{}} goal={navigationGoal} onGoal={setNavigationGoal}/>
       <div className={`gift-reticle ${near?'is-near':''}`} aria-hidden="true" />
       <div className="gift-room-label"><span>{currentRoom===0?'STEP INSIDE':currentRoom===7?'A LITTLE EXTRA':currentRoom===6?'JUST FOR YOU':`${currentRoom} / 5 MEMORIES`}</span><p>{content.rooms[allRooms[currentRoom].id]?.title??allRooms[currentRoom].title}</p><small>{content.rooms[allRooms[currentRoom].id]?.dateLabel??allRooms[currentRoom].dateLabel}</small></div>
-      {!touchMode && <div className="gift-desktop-hint">W A S D to move <span>·</span> {dragLook?'Drag to look':'Mouse to look'} <span>·</span> Esc to pause</div>}
+      {!touchMode && <div className="gift-desktop-hint">W A S D to move <span>·</span> {dragLook?'Drag to look':'Mouse to look'} <span>·</span> M map <span>·</span> R recenter <span>·</span> Esc pause</div>}
       {near && !touchMode && <button className="gift-interact" onClick={inspect}><kbd>E</kbd> {worldItems.find(item=>item.id===nearId)?.caption&&['game','clue'].includes(nearRef.current?.kind??'')?nearRef.current?.caption:'Take a closer look'}</button>}
       {touchMode && <TouchControls input={input} near={near} onInteract={inspect} />}
     </>}
-    {mode==='paused' && <div className="gift-overlay"><section className="gift-dialog" role="dialog" aria-modal="true" aria-labelledby="gift-pause-title">
+    {mode==='paused'&&mapOpen&&<div className="gift-overlay"><GalleryMap expanded pose={pose} room={currentRoom} content={content} clues={gameState.clues} unlocked={unlocked} onOpen={openMap} goal={navigationGoal} onGoal={setNavigationGoal} onClose={()=>{setMapOpen(false);enter(dragLook);}} onRecenter={()=>{input.current.relocate={x:pose.current.x,z:pose.current.z,yaw:0};}} onRecover={()=>{input.current.relocate=safeRoomEntry(currentRoom,unlocked);setMapOpen(false);enter(dragLook);}}/></div>}
+    {mode==='paused'&&!mapOpen && <div className="gift-overlay"><section className="gift-dialog" role="dialog" aria-modal="true" aria-labelledby="gift-pause-title">
       <p className="gift-kicker">NO HURRY</p><h2 id="gift-pause-title">A little breather.</h2>
       <p>{notice || 'Your world will be right here when you are ready.'}</p>
       <button ref={primaryButton} className="gift-button" onClick={() => enter(dragLook)}>{dragLook?'Continue with drag look':'Back to exploring'} <span aria-hidden="true">↗</span></button>
+      <button className="gift-control-choice" onClick={openMap}>Map, hints & navigation</button>
+      <button className="gift-control-choice" onClick={()=>{input.current.relocate=safeRoomEntry(currentRoom,unlocked);enter(dragLook);}}>Stuck? Return to this room’s entrance</button>
       {content.games&&<button className="gift-control-choice" onClick={()=>{setInspecting(null);setGameView('keepsakes');transition('inspecting');}}>Keepsakes & clues</button>}
       <button className="gift-control-choice" onClick={()=>{setForcedTouch(!touchMode);input.current.inputMode=touchMode?'mouse':'touch';}}>{touchMode?'Use mouse controls':'Use touch controls'}</button>
     </section></div>}

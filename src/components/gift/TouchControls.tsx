@@ -3,7 +3,7 @@
 /* eslint-disable react-hooks/immutability -- Pointer events intentionally update the shared imperative controller ref and joystick DOM, not React props/state values. */
 
 import { useCallback, useEffect, useRef, type MutableRefObject } from 'react';
-import { clearInput, type GiftInput } from './controller';
+import { clearInput,pointerLookDelta, type GiftInput } from './controller';
 
 export function TouchControls({ input, near, onInteract }: {
   input: MutableRefObject<GiftInput>; near: boolean; onInteract: () => void;
@@ -63,7 +63,7 @@ export function TouchControls({ input, near, onInteract }: {
         if (!p || p.id!==e.pointerId) return;
         const dx=e.clientX-p.x,dy=e.clientY-p.y;
         p.travel+=Math.hypot(dx,dy); p.x=e.clientX;p.y=e.clientY;
-        input.current.yaw-=dx*.004;input.current.pitch-=dy*.004;
+        const delta=pointerLookDelta(dx,dy);input.current.yaw+=delta.yaw;input.current.pitch+=delta.pitch;
       }}
       onPointerUp={e => {
         const p=lookPointer.current;

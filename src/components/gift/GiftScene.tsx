@@ -6,7 +6,7 @@ import { useProgress } from '@react-three/drei';
 import { TextureLoader,type Group } from 'three';
 import { WorldRoomView } from './WorldRoomView';
 import { firstRoom, allRooms, hallFloors, hallWalls,worldItems } from './rooms';
-import type { GiftInput } from './controller';
+import type { GiftInput,PlayerPose } from './controller';
 import { PlayerController } from './PlayerController';
 import type { GiftContent } from './content';
 import type { PrivateMediaStore } from './private-media';
@@ -49,6 +49,7 @@ export function clearFailedAssets(privateUrls:string[] = []) {
 
 export type SceneProps = {
   input: MutableRefObject<GiftInput>;
+  pose: MutableRefObject<PlayerPose>;
   playing: boolean;
   highlighted: boolean;
   nearId:string|null;
@@ -67,21 +68,24 @@ export type SceneProps = {
   onProgress: (progress: {loaded:number;total:number}) => void;
 };
 
+const initialCamera={position:firstRoom.spawn, fov:64, near:.1, far:35};
+const rendererOptions={antialias:true,alpha:false};
 export default function GiftScene(props: SceneProps) {
   const { onReady, nearId, loadedRooms, content, media, onProgress, onContextLost,collected,discovered,unlocked,onRoom:onRoomChange } = props;
   const [roomIndex,setRoomIndex]=useState(0);
   const onRoom=useCallback((index:number)=>{setRoomIndex(index);onRoomChange(index);},[onRoomChange]);
   const [activeVideos,setActiveVideos]=useState<string[]>([]);
   const onVideos=useCallback((ids:string[])=>setActiveVideos(ids),[]);
-  return <><ProgressReport onProgress={onProgress} /><Canvas aria-label="Walkable modern memory gallery" camera={{position:firstRoom.spawn, fov:64, near:.1, far:35}} dpr={[1,1.5]} gl={{antialias:true,alpha:false}} fallback={null}>
+  return <><ProgressReport onProgress={onProgress} /><Canvas aria-label="Walkable modern memory gallery" camera={initialCamera} dpr={[1,1.5]} gl={rendererOptions} fallback={null}>
     <color attach="background" args={['#282722']} />
     <fog attach="fog" args={['#282722',18,38]} />
-    <hemisphereLight args={['#fff1dc','#4d4236',.85]} />
+    <hemisphereLight args={['#fff1dc','#52534d',1]} />
     <directionalLight position={[3,8,4]} intensity={.6} color="#fff0d9" /><GalleryMaterials>
     <PlayerController {...props} onRoom={onRoom} onVideos={onVideos} />
     <ContextEvents onContextLost={onContextLost} />
     {hallFloors.map((f,i)=><mesh key={`hallfloor-${i}`} position={[0,-.12,(f.minZ+f.maxZ)/2]}><boxGeometry args={[2.8,.24,4]}/><meshStandardMaterial color="#594333"/></mesh>)}
-    {hallWalls.map((w,i)=><mesh key={`hallwall-${i}`} position={[(w.minX+w.maxX)/2,1.5,(w.minZ+w.maxZ)/2]}><boxGeometry args={[w.maxX-w.minX,3,w.maxZ-w.minZ]}/><meshStandardMaterial color="#a8a397"/></mesh>)}
+    {hallWalls.map((w,i)=><mesh key={`hallwall-${i}`} position={[(w.minX+w.maxX)/2,2,(w.minZ+w.maxZ)/2]}><boxGeometry args={[w.maxX-w.minX,4,w.maxZ-w.minZ]}/><meshStandardMaterial color="#a8a397"/></mesh>)}
+    {hallFloors.map((f,i)=><mesh key={`hall-ceiling-${i}`} position={[0,4.07,(f.minZ+f.maxZ)/2]}><boxGeometry args={[2.8,.14,4]}/><meshStandardMaterial color="#a7a297" roughness={1}/></mesh>)}
     {allRooms.map(room=><WorldRoomView key={room.id} room={room} lit={Math.abs(room.index-roomIndex)<=1} loaded={loadedRooms.includes(room.index)} nearId={nearId} activeVideos={activeVideos} content={content} media={media} discovered={discovered}/>)}
     <Collectibles collected={collected}/><WorldPlants/><BonusDoor unlocked={unlocked}/>
     <Suspense fallback={null}><Ready onReady={onReady} /></Suspense></GalleryMaterials>
