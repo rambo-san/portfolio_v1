@@ -2,6 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {worldItems,worldRooms,worldFloors,worldColliders,allHearts,activeVideoIds,currentRoomIndex,collisionForProgress,bonusIsUnlocked} from './rooms.ts';
 import {moveWithCollision,isWalkable} from './collision.ts';
+
+test('every gallery object has a globally unique interaction and React key ID',()=>{
+ const ids=worldItems.map(item=>item.id);
+ assert.equal(new Set(ids).size,ids.length);
+ for(const room of worldRooms)assert.equal(new Set(room.items.map(item=>item.id)).size,room.items.length,room.id);
+ assert.equal(worldRooms.find(room=>room.id==='looking-ahead').items.filter(item=>item.kind==='photo').length,3);
+});
 test('entrance, five memories and letter room form a continuous zero-heart route',()=>{
   assert.equal(worldRooms.length,7);assert.equal(worldRooms.at(-1).id,'letter');
   let p={x:1,z:3};
