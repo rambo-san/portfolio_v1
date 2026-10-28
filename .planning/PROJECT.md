@@ -102,3 +102,6 @@ At phase transitions, reconcile requirements against verified work, update decis
 
 ## Modern Gallery and Games — user revision, 2026-10-28
 The user selected a warm realistic modern art museum with concrete, dark wood and dramatic spotlights, replacing the earlier paper-diorama visual treatment. Three optional activities appear as objects: quiz console, photo puzzle table and keepsake box with memory clues. Tone is equal romance/teasing, exploration has no target duration, difficulty is gentle with hints/skip, and rewards are optional photos/messages/keepsakes. Main letter remains unconditional. Phases 5/6 source and local verification are complete; see roadmap and milestone audit for unchanged private-release gaps.
+
+## Locked interaction clarification — 2026-10-28
+Walking with WASD and the mobile joystick is the MAIN mechanism and must remain enabled by default. Simplify the surrounding interface, not the walkable experience. The photo/game/clue and Previous/Next helper panel is available only through Hint, not always displayed. Map and shortcuts are optional assistance. This user clarification supersedes the earlier “walking optional by default” interpretation.
