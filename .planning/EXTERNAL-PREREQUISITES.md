@@ -9,4 +9,5 @@ First observed during autonomous goal turn 1 on 2026-10-27. Source work continue
 
 These cannot be inferred from blanket permission. No fake UID/account/content or live test results have been generated. Production defaults closed. No personal upload occurred.
 
-Goal blocker audit: 1 consecutive goal turn with these external conditions. Do not mark goal complete while they remain. Follow goal tool policy before marking blocked.
+Goal blocker audit: 3 consecutive goal turns with these same external conditions. Rechecked 2026-10-28: no GIFT settings or Firebase/Google/Vercel credential files are present. Source work is complete; release is blocked on external identity, content, service access and physical-device evidence.
+

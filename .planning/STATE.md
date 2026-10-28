@@ -4,7 +4,7 @@ milestone: v1.0
 milestone_name: Birthday Museum
 status: external_prerequisites_pending
 stopped_at: All source phases implemented; real private release needs external identity/content/deployment/device evidence.
-last_updated: 2026-10-27
+last_updated: 2026-10-28
 progress:
   total_phases: 4
   completed_phases: 2
@@ -33,4 +33,5 @@ See EXTERNAL-PREREQUISITES.md: actual recipient/live privacy rules, personal con
 16 developer tests pass; targeted type/lint and production build pass; synthetic media 43,997 bytes; entire portfolio JS 4,524,663 raw bytes, plus all static media 761,912 bytes. Browser reached and opened finale with zero hearts and tested reveal/close/resume. User accepted Phase 1; device/browser versions unspecified.
 
 ## Continuity
-No implementation approvals needed. Dev remains on :3000. Temporary production :3100 used for evidence and should be stopped after preview capture. Resume external release only when real prerequisites become available; do not fabricate success or duplicate completed features. Goal audit count 1.
+No implementation approvals needed. Dev remains on :3000. Temporary production :3100 used for evidence and should be stopped after preview capture. Resume external release only when real prerequisites become available; do not fabricate success or duplicate completed features. Goal audit count 3; external prerequisites revalidated and goal blocked pending actual inputs/access.
+

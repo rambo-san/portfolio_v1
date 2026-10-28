@@ -31,3 +31,5 @@ See [GIFT_SETUP.md](GIFT_SETUP.md). Generate exact-UID rule/CORS snippets, verif
 Development preview: http://localhost:3000/gift (synthetic only). Production is closed unless recipient/live-rule configuration is explicitly set; local production demo was tested with a temporary process-only allow-demo flag. No Vercel deployment was performed.
 
 Final privacy-cache audit adds three passing race/lifetime cases: deduplicated downloads, URL revocation on sign-out, rejection of late work after reset, and preservation of a fresh retry when an old request rejects. Scene retry clears failed image-loader entries and stale private bytes; this is error recovery, not speculative room eviction.
+
+Responsive follow-up (2026-10-28): the synthetic entrance fits a 390x844 portrait viewport. Multi-touch input simulation is unsupported by this in-app browser; no multi-touch pass is claimed. Temporary viewport/touch emulation overrides were reset. Real phone testing remains required.
