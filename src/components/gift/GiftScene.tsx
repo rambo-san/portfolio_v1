@@ -51,6 +51,8 @@ export type SceneProps = {
   input: MutableRefObject<GiftInput>;
   pose: MutableRefObject<PlayerPose>;
   playing: boolean;
+  walking:boolean;
+  onSelect:(id:string)=>void;
   highlighted: boolean;
   nearId:string|null;
   loadedRooms:number[];
@@ -71,7 +73,7 @@ export type SceneProps = {
 const initialCamera={position:firstRoom.spawn, fov:64, near:.1, far:35};
 const rendererOptions={antialias:true,alpha:false};
 export default function GiftScene(props: SceneProps) {
-  const { onReady, nearId, loadedRooms, content, media, onProgress, onContextLost,collected,discovered,unlocked,onRoom:onRoomChange } = props;
+  const { onReady, nearId, loadedRooms, content, media, onProgress, onContextLost,collected,discovered,unlocked,onRoom:onRoomChange,onSelect } = props;
   const [roomIndex,setRoomIndex]=useState(0);
   const onRoom=useCallback((index:number)=>{setRoomIndex(index);onRoomChange(index);},[onRoomChange]);
   const [activeVideos,setActiveVideos]=useState<string[]>([]);
@@ -86,7 +88,7 @@ export default function GiftScene(props: SceneProps) {
     {hallFloors.map((f,i)=><mesh key={`hallfloor-${i}`} position={[0,-.12,(f.minZ+f.maxZ)/2]}><boxGeometry args={[2.8,.24,4]}/><meshStandardMaterial color="#594333"/></mesh>)}
     {hallWalls.map((w,i)=><mesh key={`hallwall-${i}`} position={[(w.minX+w.maxX)/2,2,(w.minZ+w.maxZ)/2]}><boxGeometry args={[w.maxX-w.minX,4,w.maxZ-w.minZ]}/><meshStandardMaterial color="#a8a397"/></mesh>)}
     {hallFloors.map((f,i)=><mesh key={`hall-ceiling-${i}`} position={[0,4.07,(f.minZ+f.maxZ)/2]}><boxGeometry args={[2.8,.14,4]}/><meshStandardMaterial color="#a7a297" roughness={1}/></mesh>)}
-    {allRooms.map(room=><WorldRoomView key={room.id} room={room} lit={Math.abs(room.index-roomIndex)<=1} loaded={loadedRooms.includes(room.index)} nearId={nearId} activeVideos={activeVideos} content={content} media={media} discovered={discovered}/>)}
+    {allRooms.map(room=><WorldRoomView onSelect={onSelect} key={room.id} room={room} lit={Math.abs(room.index-roomIndex)<=1} loaded={loadedRooms.includes(room.index)} nearId={nearId} activeVideos={activeVideos} content={content} media={media} discovered={discovered}/>)}
     <Collectibles collected={collected}/><WorldPlants/><BonusDoor unlocked={unlocked}/>
     <Suspense fallback={null}><Ready onReady={onReady} /></Suspense></GalleryMaterials>
   </Canvas></>;

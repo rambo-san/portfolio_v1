@@ -10,7 +10,7 @@ import { worldFloors, nearbyItem, currentRoomIndex, activeVideoIds,collisionForP
 import {lookStep,pointerLookDelta,discardStaleKeys} from './controller';
 import { moveWithCollision, normalizeMovement, simulationDelta } from './collision';
 
-export function PlayerController({ input, playing, onNear, onStep, onRoom, onVideos,collected,unlocked,onCollect,pose }: Pick<SceneProps,'input'|'playing'|'onNear'|'onStep'|'onRoom'|'collected'|'unlocked'|'onCollect'|'pose'> & {onVideos:(ids:string[])=>void}) {
+export function PlayerController({ input, playing, onNear, onStep, onRoom, onVideos,collected,unlocked,onCollect,pose,walking }: Pick<SceneProps,'input'|'playing'|'onNear'|'onStep'|'onRoom'|'collected'|'unlocked'|'onCollect'|'pose'|'walking'> & {onVideos:(ids:string[])=>void}) {
   const keys = useRef(new Map<string,number>());
   const motion = useRef({ yaw:0, pitch:0,targetYaw:0,targetPitch:0, distance:0, stepDistance:0, near:null as string|null, reset:0,room:0,videos:'' });
   const reducedMotion = useRef(false);
@@ -24,7 +24,7 @@ export function PlayerController({ input, playing, onNear, onStep, onRoom, onVid
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (!playing || (e.target instanceof HTMLElement && e.target.closest('input,textarea,[contenteditable="true"]'))) return;
+      if (!playing || !walking || (e.target instanceof HTMLElement && e.target.closest('input,textarea,[contenteditable="true"]'))) return;
       if (['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) {
         e.preventDefault(); keys.current.set(e.code,input.current.resetVersion);
       }
@@ -43,7 +43,7 @@ export function PlayerController({ input, playing, onNear, onStep, onRoom, onVid
       document.removeEventListener('keydown', down); document.removeEventListener('keyup', up);
       document.removeEventListener('mousemove', look); window.removeEventListener('blur', reset);window.removeEventListener('resize',reset);document.removeEventListener('visibilitychange',reset); reset();
     };
-  }, [input, playing]);
+  }, [input, playing,walking]);
 
   useFrame(({ camera }, frameDelta) => {
     const dt = simulationDelta(frameDelta);
@@ -83,7 +83,7 @@ export function PlayerController({ input, playing, onNear, onStep, onRoom, onVid
       return;
     }
     const k = keys.current;
-    const direction = normalizeMovement(
+    const direction = !walking?{x:0,z:0}:normalizeMovement(
       control.moveX + Number(k.has('KeyD') || k.has('ArrowRight')) - Number(k.has('KeyA') || k.has('ArrowLeft')),
       control.moveZ + Number(k.has('KeyS') || k.has('ArrowDown')) - Number(k.has('KeyW') || k.has('ArrowUp')),
     );
