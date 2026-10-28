@@ -34,6 +34,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
   const input = useRef(createInput());
   const pose=useRef<PlayerPose>({x:0,z:3,yaw:0,pitch:0});
   const [mapOpen,setMapOpen]=useState(false);
+  const [hintsOpen,setHintsOpen]=useState(false);
   const [navigationGoal,setNavigationGoal]=useState('next');
   const surface = useRef<HTMLElement>(null);
   const primaryButton = useRef<HTMLButtonElement>(null);
@@ -57,7 +58,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
   const [muted,setMuted] = useState(false);
 
   const dragLook=true;
-  const [walking,setWalking]=useState(false);
+  const [walking,setWalking]=useState(true);
   const prefersTouch=useSyncExternalStore(subscribeTouch,touchSnapshot,serverTouchSnapshot);
   const [forcedTouch,setForcedTouch]=useState<boolean|null>(null);
   const touchMode=forcedTouch??prefersTouch;
@@ -72,7 +73,8 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
     clearInput(input.current);
     modeRef.current = next; setMode(next);
   },[]);
-  const openMap=useCallback(()=>{setMapOpen(true);transition('paused');document.exitPointerLock?.();},[transition]);
+  const openMap=useCallback(()=>{setHintsOpen(false);setMapOpen(true);transition('paused');document.exitPointerLock?.();},[transition]);
+  const openHints=useCallback(()=>{setMapOpen(false);setHintsOpen(true);transition('paused');},[transition]);
   const onReady = useCallback(() => { if (modeRef.current === 'loading') transition('entering'); },[transition]);
   const onNear = useCallback((id:string|null) => {const item=worldItems.find(item=>item.id===id)??null;const available=item&&(!['game','clue'].includes(item.kind)||Boolean(content.games));nearRef.current=available?item:null;setNear(Boolean(available));setNearId(available?id:null);},[content.games]);
   const onRoom=useCallback((index:number)=>{setCurrentRoom(index);setLoadedRooms(previous=>[...new Set([...previous,index,...(index+1<worldRooms.length?[index+1]:[])])]);},[]);
@@ -147,7 +149,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
   },[transition]);
 
   function enter() {
-    ignoreClickUntil.current=performance.now()+200;document.exitPointerLock?.();transition('playing');
+    ignoreClickUntil.current=performance.now()+200;setHintsOpen(false);setMapOpen(false);document.exitPointerLock?.();transition('playing');
     void audio.current.start();if(musicOn&&backgroundAudio.current)void backgroundAudio.current.play().catch(()=>{});
   }
 
@@ -167,11 +169,11 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
         return;
       }
       if(e.code==='KeyM'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!(e.target instanceof HTMLElement&&e.target.closest('input,textarea,select,[contenteditable="true"]'))){
-        if(modeRef.current==='playing')openMap();else if(modeRef.current==='paused')setMapOpen(v=>!v);return;
+        if(modeRef.current==='playing')openMap();else if(modeRef.current==='paused'){setHintsOpen(false);setMapOpen(v=>!v);}return;
       }
       if(e.code==='KeyR'&&modeRef.current==='playing'&&!e.repeat){input.current.relocate={x:pose.current.x,z:pose.current.z,yaw:0};return;}
-      if (e.code === 'Escape') {setMapOpen(false);
-        if (modeRef.current === 'inspecting') {setGameView(null);transition('playing');} else pause();
+      if (e.code === 'Escape') {setMapOpen(false);setHintsOpen(false);
+        if (modeRef.current === 'inspecting') {setGameView(null);transition('playing');} else if(modeRef.current==='paused')transition('playing');else pause();
         return;
       }
       if (e.target instanceof HTMLElement && e.target.closest('input,textarea,[contenteditable="true"]')) return;
@@ -194,9 +196,9 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
   },[inspect,pause,transition,openMap]);
 
   useEffect(() => {
-    if (mode === 'entering' || mode === 'paused'&&!mapOpen) primaryButton.current?.focus();
+    if (mode === 'entering' || mode === 'paused'&&!mapOpen&&!hintsOpen) primaryButton.current?.focus();
     else if (mode === 'playing') { primaryButton.current?.blur(); surface.current?.focus({preventScroll:true}); }
-  },[mode,mapOpen]);
+  },[mode,mapOpen,hintsOpen]);
 
   return <main ref={surface} className={`gift-experience gift-mode-${mode} ${walking?'gift-free-walk':'gift-simple-mode'}`} tabIndex={-1}
     onPointerDown={e => {
@@ -236,6 +238,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
         <span className="gift-hearts" aria-label={`${collected.length} of ${allHearts.length} hearts collected`}>♥ {collected.length}<span> / {allHearts.length}</span>{pickup>0&&<i key={pickup} className="gift-pickup" aria-hidden="true">+1</i>}</span>
         <button onClick={() => { const next=!muted; setMuted(next); audio.current.setMuted(next); }} aria-label={muted?'Turn sound on':'Mute sound'} aria-pressed={muted}>{muted?'Sound off':'Sound on'}</button>
         <button onClick={openMap} aria-label="Map and hints">Map</button>
+        <button onClick={openHints}>Hint</button>
         <button onClick={pause}>Menu</button>
       </div>}
     </header>
@@ -251,22 +254,23 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
       <GalleryMap onVisitRoom={visitRoom} pose={pose} room={currentRoom} content={content} clues={gameState.clues} unlocked={unlocked} onOpen={openMap} onClose={()=>{}} onRecover={()=>{}} onRecenter={()=>{}} goal={navigationGoal} onGoal={setNavigationGoal}/>
       {walking&&<div className={`gift-reticle ${near?'is-near':''}`} aria-hidden="true" />}
       <div className="gift-room-label"><span>{currentRoom===0?'STEP INSIDE':currentRoom===7?'A LITTLE EXTRA':currentRoom===6?'JUST FOR YOU':`${currentRoom} / 5 MEMORIES`}</span><p>{content.rooms[allRooms[currentRoom].id]?.title??allRooms[currentRoom].title}</p><small>{content.rooms[allRooms[currentRoom].id]?.dateLabel??allRooms[currentRoom].dateLabel}</small></div>
-      <div className="gift-simple-visit">
-        <p>{walking?'Walk or use the room buttons.':'Drag to look around. Tap a memory to open it.'}</p>
-        <div className="gift-room-exhibits" aria-label="Memories and activities in this room">{roomItems.filter(item=>!['letter','bonus'].includes(item.kind)).map((item,index)=><button key={item.id} onClick={()=>openItem(item.id)}>{item.kind==='photo'?`Photo ${roomItems.filter(i=>i.kind==='photo').findIndex(i=>i.id===item.id)+1}`:item.kind==='video'?'Watch film':item.kind==='clue'?'Memory clue':item.id==='quiz'?'Play quiz':item.id==='puzzle'?'Photo puzzle':item.id==='box'?'Keepsake box':`Memory ${index+1}`}</button>)}</div>
-        <nav className="gift-room-navigation" aria-label="Move between rooms"><button disabled={currentRoom===0} onClick={()=>visitRoom(currentRoom===7?6:currentRoom-1)}>← Previous room</button><span>{currentRoom===7?'Bonus':`${currentRoom+1} / 7`}</span><button className="gift-next-room" onClick={()=>{if(currentRoom>=6)openItem(currentRoom===7?'bonus-message':'final-letter');else visitRoom(currentRoom+1);}}>{currentRoom===6?'Read your letter':currentRoom===7?'Read bonus message':'Next room →'}</button></nav>
-        {currentRoom===6&&unlocked&&<button className="gift-bonus-link" onClick={()=>visitRoom(7)}>Visit the bonus room</button>}
-      </div>
+      {walking&&!touchMode&&<div className="gift-desktop-hint">W A S D to move · Drag to look · E to open · Esc to pause</div>}
       {walking&&near&&!touchMode&&<button className="gift-interact" onClick={inspect}>Open this memory</button>}
       {walking&&touchMode&&<TouchControls input={input} near={near} onInteract={inspect}/>}
 
     </>}
+    {mode==='paused'&&hintsOpen&&<div className="gift-overlay"><section className="gift-dialog gift-hints-dialog" role="dialog" aria-modal="true" aria-labelledby="gift-hints-title"><button autoFocus className="gift-close" onClick={()=>enter()} aria-label="Close hint">×</button><p className="gift-kicker">A LITTLE HELP</p><h2 id="gift-hints-title">Take your time.</h2><p>{walking?'Walk with WASD on a laptop or the joystick on your phone. Drag to look, and tap an exhibit to open it.':'Drag to look and tap an exhibit to open it.'}</p><div className="gift-hint-shortcuts">
+        <p>Open a memory or activity below, or use a room shortcut.</p>
+        <div className="gift-room-exhibits" aria-label="Memories and activities in this room">{roomItems.filter(item=>!['letter','bonus'].includes(item.kind)).map((item,index)=><button key={item.id} onClick={()=>{setHintsOpen(false);transition('playing');ignoreClickUntil.current=0;openItemRef.current(item.id);}}>{item.kind==='photo'?`Photo ${roomItems.filter(i=>i.kind==='photo').findIndex(i=>i.id===item.id)+1}`:item.kind==='video'?'Watch film':item.kind==='clue'?'Memory clue':item.id==='quiz'?'Play quiz':item.id==='puzzle'?'Photo puzzle':item.id==='box'?'Keepsake box':`Memory ${index+1}`}</button>)}</div>
+        <nav className="gift-room-navigation" aria-label="Move between rooms"><button disabled={currentRoom===0} onClick={()=>visitRoom(currentRoom===7?6:currentRoom-1)}>← Previous room</button><span>{currentRoom===7?'Bonus':`${currentRoom+1} / 7`}</span><button className="gift-next-room" onClick={()=>{if(currentRoom>=6){setHintsOpen(false);transition('playing');ignoreClickUntil.current=0;openItemRef.current(currentRoom===7?'bonus-message':'final-letter');}else visitRoom(currentRoom+1);}}>{currentRoom===6?'Read your letter':currentRoom===7?'Read bonus message':'Next room →'}</button></nav>
+        {currentRoom===6&&unlocked&&<button className="gift-bonus-link" onClick={()=>visitRoom(7)}>Visit the bonus room</button>}
+      </div><button className="gift-control-choice" onClick={()=>enter()}>Back to exploring</button></section></div>}
     {mode==='paused'&&mapOpen&&<div className="gift-overlay"><GalleryMap expanded onVisitRoom={visitRoom} pose={pose} room={currentRoom} content={content} clues={gameState.clues} unlocked={unlocked} onOpen={openMap} goal={navigationGoal} onGoal={setNavigationGoal} onClose={()=>{setMapOpen(false);enter();}} onRecenter={()=>{input.current.relocate={x:pose.current.x,z:pose.current.z,yaw:0};}} onRecover={()=>{input.current.relocate=safeRoomEntry(currentRoom,unlocked);setMapOpen(false);enter();}}/></div>}
-    {mode==='paused'&&!mapOpen && <div className="gift-overlay"><section className="gift-dialog" role="dialog" aria-modal="true" aria-labelledby="gift-pause-title">
+    {mode==='paused'&&!mapOpen&&!hintsOpen && <div className="gift-overlay"><section className="gift-dialog" role="dialog" aria-modal="true" aria-labelledby="gift-pause-title">
       <p className="gift-kicker">NO HURRY</p><h2 id="gift-pause-title">A little breather.</h2>
-      <p>Use Next room to continue, or choose a room from the map.</p>
+      <p>Explore at your own pace. Hint has the room shortcuts if you need them.</p>
       <button ref={primaryButton} className="gift-button" onClick={() => enter()}>Back to the gallery <span aria-hidden="true">↗</span></button>
-      <button className="gift-control-choice" onClick={openMap}>Map, hints & navigation</button>
+      <button className="gift-control-choice" onClick={openMap}>Map & rooms</button>
       {content.games&&<button className="gift-control-choice" onClick={()=>{setInspecting(null);setGameView('keepsakes');transition('inspecting');}}>Keepsakes & clues</button>}
       <details className="gift-more-controls"><summary>More options</summary><label><input type="checkbox" checked={walking} onChange={e=>{clearInput(input.current);setWalking(e.target.checked);}}/> Walk around freely</label><label><input type="checkbox" checked={musicOn} onChange={e=>setMusicOn(e.target.checked)}/> Background music</label>{walking&&<button className="gift-control-choice" onClick={()=>{setForcedTouch(!touchMode);input.current.inputMode=touchMode?'mouse':'touch';}}>{touchMode?'Use mouse controls':'Use touch controls'}</button>}<button className="gift-control-choice" onClick={()=>{input.current.relocate=safeRoomEntry(currentRoom,unlocked);enter();}}>Reset my position</button></details>
     </section></div>}
