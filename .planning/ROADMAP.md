@@ -114,6 +114,8 @@ Execution order: 1 → 2 → 3 → 4. Coarse granularity and sequential plans; r
 | 2. Private Access and Memory Timeline | 3/3 source | Live recipient/rules/CORS verification pending | - |
 | 3. Playful Discoveries and Letter Finale | 2/2 | Source verified; placeholder content | 2026-10-27 |
 | 4. Personal Content and Release Verification | 2/2 preparation | External content/deployment/device gates pending | - |
+| 5. Modern Gallery | 2/2 | Source/local browser verified | 2026-10-28 |
+| 6. Memory Games | 2/2 | Source/local browser verified; private release pending | 2026-10-28 |
 
 **Roadmap review:** Revised and approved by the user on 2026-10-27. Proceed with placeholder-only Phase 1 planning; implementation remains a separate step.
 
@@ -124,10 +126,10 @@ Implementation progressed autonomously by explicit user instruction on 2026-10-2
 
 ## Follow-up: Modern Gallery and Memory Games (planned 2026-10-28)
 
-These additions follow the user brainstorming choices. Planning is authorized; this request does not auto-start implementation. Prior source history and outstanding Phase 2/4 live-release gates remain unchanged. Synthetic development is independent of those external gates; final release must include the checks below.
+These additions follow the user brainstorming choices. Planning was followed by explicit $gsd-autonomous authorization; both follow-up source phases are now implemented and locally verified. Prior source history and outstanding Phase 2/4 live-release gates remain unchanged. Synthetic development is independent of those external gates; final release must include the checks below.
 
 - [x] **Phase 5: Modern Gallery** — believable concrete/dark-wood architecture, focused warm lighting, revised gallery UI.
-- [ ] **Phase 6: Memory Games** — optional quiz console, photo puzzle table and memory-clue keepsake box.
+- [x] **Phase 6: Memory Games** — optional quiz console, photo puzzle table and memory-clue keepsake box.
 
 ### Phase 5: Modern Gallery
 **Goal:** Replace the paper-diorama appearance with a warm modern gallery, preserving comfortable mobile exploration.
@@ -152,3 +154,5 @@ These additions follow the user brainstorming choices. Planning is authorized; t
 **Plans:** 2 sequential plans: 06-01 quiz/puzzle/private game foundation; 06-02 clue box/rewards/integration.
 
 Follow-up execution: 5 -> 6, then rerun the existing Phase 4 release checklist against the expanded experience. No new schedule or fabricated live-device acceptance.
+
+Autonomous follow-up completed 2026-10-28: all four new plans have summaries and source/local-browser verification. See Phase 5/6 review artifacts and v1.0-MILESTONE-AUDIT.md. Existing Phase 2/4 external gaps prevent milestone completion/archival.

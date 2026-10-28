@@ -23,3 +23,6 @@ Exact-UID Storage authorization and getBlob delivery remain. No personal data in
 
 ## Scope boundaries
 No photorealistic scan assets, external analytics, cloud saves, multiplayer, new login system or invented personal stories. No real-time shadow maps or postprocessing dependency by default. Keep DPR <=1.5, current/next media scheduling and two-video maximum. Game photos/rewards load only when opened and remain private until sign-out clears them.
+
+## Execution update
+The subsequent explicit $gsd-autonomous invocation authorized implementation. Source and local verification are complete; see SUMMARY and VERIFICATION artifacts. Earlier planning-only wording describes the prior planning turn.
