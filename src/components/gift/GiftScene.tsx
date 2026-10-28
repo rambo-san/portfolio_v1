@@ -68,9 +68,9 @@ export type SceneProps = {
 };
 
 export default function GiftScene(props: SceneProps) {
-  const { onReady, nearId, loadedRooms, content, media, onProgress, onContextLost,collected,discovered,unlocked } = props;
+  const { onReady, nearId, loadedRooms, content, media, onProgress, onContextLost,collected,discovered,unlocked,onRoom:onRoomChange } = props;
   const [roomIndex,setRoomIndex]=useState(0);
-  const onRoom=useCallback((index:number)=>{setRoomIndex(index);props.onRoom(index);},[props.onRoom]);
+  const onRoom=useCallback((index:number)=>{setRoomIndex(index);onRoomChange(index);},[onRoomChange]);
   const [activeVideos,setActiveVideos]=useState<string[]>([]);
   const onVideos=useCallback((ids:string[])=>setActiveVideos(ids),[]);
   return <><ProgressReport onProgress={onProgress} /><Canvas aria-label="Walkable modern memory gallery" camera={{position:firstRoom.spawn, fov:64, near:.1, far:35}} dpr={[1,1.5]} gl={{antialias:true,alpha:false}} fallback={null}>

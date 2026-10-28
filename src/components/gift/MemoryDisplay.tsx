@@ -1,5 +1,6 @@
 'use client';
 
+import {RoundedBox} from '@react-three/drei';
 import {useGalleryMaterials} from './GalleryMaterials';
 import {Suspense,useEffect,useState,useRef} from 'react';
 import {useLoader,useFrame} from '@react-three/fiber';
@@ -63,7 +64,7 @@ export function MemoryDisplay({item,room,highlighted,active,content,media,discov
   </group>;
   return <group position={item.position} rotation={[0,item.rotY,room.style==='cluster'?.08:0]}>
     {room.style==='pedestal'&&<mesh position={[0,-1.1,0]}><boxGeometry args={[1.24,1.04,1.24]}/><meshStandardMaterial color="#605c53" roughness={.8}/></mesh>}
-    <mesh><boxGeometry args={[video?2.8:1.8,video?1.7:2.2,.26]}/><meshStandardMaterial color={highlighted?'#b89c67':'#302a22'} emissive={highlighted?'#9b6227':'#000000'} emissiveIntensity={.15}/></mesh>
+    <RoundedBox args={[video?2.8:1.8,video?1.7:2.2,.26]} radius={.035} smoothness={2}><meshStandardMaterial color={highlighted?'#b89c67':'#302a22'} emissive={highlighted?'#9b6227':'#000000'} emissiveIntensity={.15}/></RoundedBox>
     <mesh position={[0,0,.14]}><boxGeometry args={[video?2.6:1.6,video?1.5:2,.025]}/><meshStandardMaterial color="#e8e0d1" roughness={.9}/></mesh>
     <mesh position={[0,-(video?.96:1.2),.02]} material={materials.metal}><boxGeometry args={[.55,.1,.025]}/></mesh>
     {url&&<Suspense fallback={null}>{video?<Video url={url} active={active}/>:<Photo url={url}/>}</Suspense>}
