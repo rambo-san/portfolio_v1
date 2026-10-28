@@ -34,5 +34,5 @@ test('clues work in any order, duplicate discovery is harmless and box requires 
 test('skip preserves unfinished state, assisted outcomes are explicit and fresh sessions clear all private progress',()=>{
  let state=newGameSession();assert.deepEqual(earnedRewards(state,demoGames),[]);
  state=finishGame(state,'box',true);assert.equal(state.outcomes.box,'assisted');assert.deepEqual(earnedRewards(state,demoGames),['box-keepsake']);
- assert.equal(finishGame(state,'box'),state);const fresh=newGameSession();assert.deepEqual(fresh.outcomes,{});assert.deepEqual(fresh.clues,[]);assert.deepEqual(fresh.answers,[]);
+ assert.equal(finishGame(state,'box'),state);const fresh=newGameSession();assert.deepEqual(fresh.outcomes,{});assert.deepEqual(fresh.clues,[]);assert.deepEqual(fresh.answers,[]);assert.deepEqual(fresh.boxChoices,{});
 });

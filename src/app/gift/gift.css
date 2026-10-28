@@ -177,3 +177,7 @@ html[data-app-surface="gift"],html[data-app-surface="gift"] body {background:#24
 .gift-game-footer small {font-size:11px;color:#655940;}
 @media(max-width:520px){.gift-game-dialog{padding:32px 20px 24px}.gift-game-dialog h2{font-size:28px}.gift-overlay{padding:16px}.gift-reward{padding:18px}.gift-preview-banner{font-size:9px}}
 @media(max-height:500px){.gift-game-dialog{max-height:calc(100dvh - 72px);padding:28px}.gift-puzzle{max-width:250px}}
+
+/* Leave room for the synthetic-preview banner, including short landscape views. */
+.gift-root:has(.gift-preview-banner) .gift-overlay {padding:64px 16px 16px;}
+.gift-root:has(.gift-preview-banner) .gift-game-dialog,.gift-root:has(.gift-preview-banner) .gift-dialog,.gift-root:has(.gift-preview-banner) .gift-viewer,.gift-root:has(.gift-preview-banner) .gift-letter {max-height:calc(100dvh - 96px);}

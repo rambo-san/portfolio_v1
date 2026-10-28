@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import { clearInput, createInput, type ExperienceMode } from './controller';
 import { createFootsteps } from './audio';
@@ -15,7 +15,7 @@ import type { PrivateMediaStore } from './private-media';
 
 const GiftScene = dynamic(() => import('./GiftScene'), { ssr: false });
 const MemoryViewer=dynamic(()=>import('./MemoryViewer').then(m=>m.MemoryViewer),{ssr:false});
-const GameViewer=dynamic(()=>import('./GameViewer').then(m=>m.GameViewer),{ssr:false,loading:()=> <section className="gift-dialog" role="dialog" aria-modal="true" aria-label="Opening activity"><p role="status">Opening this little activity…</p><p>Press Escape to return to the gallery.</p></section>});
+const GameViewer=lazy(()=>import('./GameViewer').then(m=>({default:m.GameViewer})));
 const LetterViewer=dynamic(()=>import('./LetterViewer').then(m=>m.LetterViewer),{ssr:false});
 
 const touchSnapshot=()=>matchMedia('(pointer: coarse)').matches;
@@ -258,7 +258,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
       {content.games&&<button className="gift-control-choice" onClick={()=>{setInspecting(null);setGameView('keepsakes');transition('inspecting');}}>Keepsakes & clues</button>}
       <button className="gift-control-choice" onClick={()=>{setForcedTouch(!touchMode);input.current.inputMode=touchMode?'mouse':'touch';}}>{touchMode?'Use mouse controls':'Use touch controls'}</button>
     </section></div>}
-    {mode==='inspecting'&&gameView&&content.games&&<div className="gift-overlay"><GameViewer key={gameView} id={gameView} games={content.games} state={gameState} update={setGameState} media={media} onClose={()=>{setGameView(null);transition('paused');}}/></div>}
+    {mode==='inspecting'&&gameView&&content.games&&<div className="gift-overlay"><Suspense fallback={<section className="gift-dialog" role="dialog" aria-modal="true" aria-label="Opening activity"><p role="status">Opening this little activity…</p><button autoFocus className="gift-button" onClick={()=>{setGameView(null);transition('paused');}}>Back to the gallery</button></section>}><GameViewer key={gameView} id={gameView} games={content.games} state={gameState} update={setGameState} media={media} onClose={()=>{setGameView(null);transition('paused');}}/></Suspense></div>}
     {mode==='inspecting'&&inspecting&&<div className="gift-overlay">
       {inspecting.kind==='letter'||inspecting.kind==='bonus'?<LetterViewer key={inspecting.id} title={inspecting.kind==='bonus'?content.bonus.title:content.letter.title} body={inspecting.kind==='bonus'?content.bonus.body:content.letter.body} signature={inspecting.kind==='bonus'?'':content.letter.signature} onClose={()=>transition('paused')} onComplete={onLetterComplete}/>:inspecting.kind==='egg'||inspecting.kind==='door'?<section className="gift-dialog" role="dialog" aria-modal="true" aria-label="A little discovery"><button autoFocus className="gift-close" onClick={()=>transition('paused')} aria-label="Close discovery">×</button><p className="gift-kicker">A LITTLE DISCOVERY</p><h2>{inspecting.kind==='door'?(unlocked?'The door is open.':'For the curious.'):'You found something.'}</h2><p>{inspecting.kind==='door'?(unlocked?'All twenty hearts. Your extra little surprise is waiting inside.':`Find ${allHearts.length-collected.length} more hearts to open this bonus room. Your letter is waiting in this room, with or without them.`):inspecting.caption}</p></section>:<MemoryViewer item={inspecting} content={content} media={media} onClose={()=>transition('paused')}/>} 
     </div>}

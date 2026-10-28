@@ -28,7 +28,7 @@ export function WorldRoomView({room,loaded,nearId,activeVideos,content,media,dis
     </group>)}
     {lit&&<pointLight position={[x,3.2,z+2]} color="#ffe8c8" intensity={13} distance={10} decay={2}/>}
     <mesh position={[x,.008,z-2.5]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[1.15,32]}/><meshBasicMaterial color="#17130e" transparent opacity={.12} depthWrite={false}/></mesh>
-    {room.index>0&&room.index<6&&<group position={[x+3.7,0,z+3]}><mesh position={[0,.48,0]} material={materials.wood}><boxGeometry args={[2,.14,.65]}/></mesh>{[-.75,.75].map(a=><mesh key={a} position={[a,.22,0]} material={materials.metal}><boxGeometry args={[.08,.44,.5]}/></mesh>)}<mesh position={[0,.007,0]}><boxGeometry args={[2.1,.01,.8]}/><meshBasicMaterial color="#17130e" transparent opacity={.16}/></mesh></group>}
+    {room.index>0&&room.index<6&&<group position={[x-3.7,0,z+3]}><mesh position={[0,.48,0]} material={materials.wood}><boxGeometry args={[2,.14,.65]}/></mesh>{[-.75,.75].map(a=><mesh key={a} position={[a,.22,0]} material={materials.metal}><boxGeometry args={[.08,.44,.5]}/></mesh>)}<mesh position={[0,.007,0]}><boxGeometry args={[2.1,.01,.8]}/><meshBasicMaterial color="#17130e" transparent opacity={.16}/></mesh></group>}
     {loaded&&room.items.map(item=>item.kind==='game'||item.kind==='clue'?(content.games?<GameDisplay key={item.id} item={item} highlighted={nearId===item.id}/>:null):<MemoryDisplay key={item.id} item={item} room={room} highlighted={nearId===item.id} active={activeVideos.includes(item.id)} content={content} media={media} discovered={discovered.includes(item.id)}/>)}
   </group>;
 }

@@ -1,13 +1,13 @@
 import type {GiftGames} from './content';
 export type GameId='quiz'|'puzzle'|'box';
-export type GameSession={answers:number[];tiles:number[];clues:string[];outcomes:Partial<Record<GameId,'solved'|'assisted'>>};
+export type GameSession={answers:number[];tiles:number[];clues:string[];boxChoices:Record<string,number>;outcomes:Partial<Record<GameId,'solved'|'assisted'>>};
 export function solvedPuzzle(tiles:readonly number[]){return tiles.length===9&&tiles.every((tile,i)=>tile===i);}
 export function shuffleTiles(random:()=>number=Math.random){
  const tiles=Array.from({length:9},(_,i)=>i);
  for(let i=8;i>0;i--){const j=Math.min(i,Math.max(0,Math.floor(random()*(i+1))));[tiles[i],tiles[j]]=[tiles[j],tiles[i]];}
  if(solvedPuzzle(tiles))[tiles[0],tiles[1]]=[tiles[1],tiles[0]];return tiles;
 }
-export function newGameSession():GameSession{return{answers:[],tiles:shuffleTiles(),clues:[],outcomes:{}};}
+export function newGameSession():GameSession{return{answers:[],tiles:shuffleTiles(),clues:[],boxChoices:{},outcomes:{}};}
 export function finishGame(state:GameSession,id:GameId,assisted=false):GameSession{
  if(state.outcomes[id])return state;return{...state,outcomes:{...state.outcomes,[id]:assisted?'assisted':'solved'}};
 }
