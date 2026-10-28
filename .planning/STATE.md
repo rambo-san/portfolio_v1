@@ -21,7 +21,7 @@ See PROJECT.md and docs/GIFT_RELEASE.md. Core value: privately explore memories 
 Phase: 6 of 6 (gallery and games source complete; release preparation still external)
 Status: Feature source implemented; external release gates pending
 Source plans: 14/14 implementation/preparation artifacts; this does not mean all production requirements passed.
-Last activity: 2026-10-27 — production build/tests/media audit and zero-heart browser finale verified.
+Last activity: 2026-10-28 — modern gallery and optional memory games implemented, built and locally verified.
 
 ## Decisions
 User explicitly authorized autonomous completion without further approval pauses. Research/plan-check/verifier remain off. Same repo/Vercel project. Exact recipient UID/getBlob/CORS, no download-token URLs, no personal upload before live rules. Local synthetic demo; unconfigured production closed. Letter never heart-gated. No schedule block or unjustified media eviction.
@@ -30,7 +30,7 @@ User explicitly authorized autonomous completion without further approval pauses
 See EXTERNAL-PREREQUISITES.md: actual recipient/live privacy rules, personal content, existing project/domain/deployment and full real-device evidence. No secrets/content/credentials were supplied. No cloud deployment or personal upload done.
 
 ## Evidence
-16 developer tests pass; targeted type/lint and production build pass; synthetic media 43,997 bytes; entire portfolio JS 4,524,663 raw bytes, plus all static media 761,912 bytes. Browser reached and opened finale with zero hearts and tested reveal/close/resume. User accepted Phase 1; device/browser versions unspecified.
+21 developer tests pass; targeted type/lint and final production build pass; synthetic media 43,997 bytes; entire portfolio JS 4,524,663 raw bytes, plus all static media 761,912 bytes. Browser reached and opened finale with zero hearts and tested reveal/close/resume. User accepted Phase 1; device/browser versions unspecified.
 
 ## Continuity
 No implementation approvals needed. Dev remains on :3000. Temporary production :3100 used for evidence and should be stopped after preview capture. Resume external release only when real prerequisites become available; do not fabricate success or duplicate completed features. Goal audit count 3; external prerequisites revalidated and goal blocked pending actual inputs/access.

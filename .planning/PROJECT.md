@@ -98,3 +98,7 @@ At phase transitions, reconcile requirements against verified work, update decis
 
 ---
 *Last updated: 2026-10-27 after initialization from the approved setup and supplied brief.*
+
+
+## Modern Gallery and Games — user revision, 2026-10-28
+The user selected a warm realistic modern art museum with concrete, dark wood and dramatic spotlights, replacing the earlier paper-diorama visual treatment. Three optional activities appear as objects: quiz console, photo puzzle table and keepsake box with memory clues. Tone is equal romance/teasing, exploration has no target duration, difficulty is gentle with hints/skip, and rewards are optional photos/messages/keepsakes. Main letter remains unconditional. Phases 5/6 source and local verification are complete; see roadmap and milestone audit for unchanged private-release gaps.
