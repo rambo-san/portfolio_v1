@@ -56,3 +56,6 @@ User requested convenience over control complexity. Default flow is now enter ->
 
 ## User clarification — walking is core (2026-10-28)
 WASD on desktop and the phone joystick MUST be the default experience. “Simple” means uncluttered controls, not replacing walking with room buttons. Photo/game/clue shortcuts and Previous/Next buttons belong only inside Hint and are hidden during exploration. Restored and verified in 1e7e5ed; see quick/20261028-restore-walking/SUMMARY.md. This explicitly supersedes the earlier simple-default visit decision. Browser WASD, auto joystick under touch emulation and Hint action visibility/flow verified; build/type/lint and 26 tests pass.
+
+## Game menu and display repair — 2026-10-28
+Assisted rewards now return to the current game with progress intact; completed activities can replay while earned keepsakes remain. Hint toggles and clearer keepsake wording added. Hidden painting moved clear of adventures video; asynchronous video texture material corrected. 31 tests, targeted lint/type and production build pass. Browser verified quiz return/completion/replay, puzzle progress preservation, box return/Escape and actual video rendering. See debug/menu-return-and-display.md. Core WASD/joystick and Hint-only shortcuts remain. External release gates unchanged.
