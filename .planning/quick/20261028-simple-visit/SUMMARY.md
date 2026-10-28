@@ -1,0 +1,8 @@
+# Simple gallery visit — completed 2026-10-28
+Source commit: 6ab154a.
+
+Default visit now uses Previous/Next room buttons, visible current-room photo/film/game/clue buttons and direct 3D exhibit clicks/taps. Entry uses drag-to-look without pointer lock or a fallback/pause prompt. Closing a viewer returns directly to browsing. Room arrivals face a primary exhibit. Walking/joystick and background music options live inside collapsed More options. Map is compact; expanded map is a direct room picker with one contextual hint, without destination/bearing/recovery controls. Bonus room remains unavailable before all hearts; the letter is always accessible.
+
+Canvas owns gesture capture so direct exhibit clicks reach R3F; drag travel still suppresses accidental opens. Selection validates current room and configured games, and private content/session/media rules are preserved. No new libraries, persistence, personal media or cloud changes.
+
+Verification: 26 existing tests, targeted gift lint, TypeScript and final production build pass. Stable production browser entered without a controls prompt, directly clicked a photo, closed to the gallery, opened/skipped the quiz, clicked through every room and read the letter with zero hearts/no completed games. Direct room picker jump and 390x844 phone layout checked. Initial old-tab debugger timeouts were worked around with a fresh preview tab; no browser pass was fabricated. Actual phone multi-touch/private release still external. Temporary :3100 stopped; development :3000 retained. Screenshot: gift-simple-visit.png in task visualization folder.
