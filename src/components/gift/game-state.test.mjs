@@ -36,3 +36,33 @@ test('skip preserves unfinished state, assisted outcomes are explicit and fresh 
  state=finishGame(state,'box',true);assert.equal(state.outcomes.box,'assisted');assert.deepEqual(earnedRewards(state,demoGames),['box-keepsake']);
  assert.equal(finishGame(state,'box'),state);const fresh=newGameSession();assert.deepEqual(fresh.outcomes,{});assert.deepEqual(fresh.clues,[]);assert.deepEqual(fresh.answers,[]);assert.deepEqual(fresh.boxChoices,{});
 });
+
+test('assisted quiz can resume at its current question without losing its keepsake',async()=>{
+ const {returnToGame,keptOutcome}=await import('./game-state.ts');
+ let state=answerQuiz(newGameSession(),demoGames,demoGames.quiz.questions[0].answer);
+ state=finishGame(state,'quiz',true);const answers=[...state.answers];
+ state=returnToGame(state,'quiz');assert.deepEqual(state.answers,answers);assert.equal(state.outcomes.quiz,undefined);
+ assert.deepEqual(earnedRewards(state,demoGames),['quiz-keepsake']);assert.equal(keptOutcome(state,'quiz'),'assisted');
+ for(const question of demoGames.quiz.questions.slice(1))state=answerQuiz(state,demoGames,question.answer);
+ assert.equal(state.outcomes.quiz,'solved');assert.equal(keptOutcome(state,'quiz'),'solved');
+ state=returnToGame(state,'quiz');assert.deepEqual(state.answers,[]);assert.equal(state.outcomes.quiz,undefined);assert.deepEqual(earnedRewards(state,demoGames),['quiz-keepsake']);
+});
+test('puzzle assistance preserves the board; replay only reshuffles a completed puzzle',async()=>{
+ const {returnToGame}=await import('./game-state.ts');let state={...newGameSession(),tiles:[1,0,2,3,4,5,6,7,8]};
+ state=finishGame(state,'puzzle',true);state=returnToGame(state,'puzzle');assert.deepEqual(state.tiles,[1,0,2,3,4,5,6,7,8]);
+ state=swapPuzzle(state,0,1);assert.equal(state.outcomes.puzzle,'solved');
+ state=returnToGame(state,'puzzle');assert.equal(solvedPuzzle(state.tiles),false);assert.equal(state.outcomes.puzzle,undefined);assert.deepEqual(earnedRewards(state,demoGames),['puzzle-keepsake']);
+});
+test('box assistance resumes selected answers and replay retains discovered clues and other games',async()=>{
+ const {returnToGame}=await import('./game-state.ts');let state=newGameSession();
+ for(const clue of demoGames.clues)state=discoverClue(state,clue.id,demoGames);
+ const choices=Object.fromEntries(demoGames.clues.map(c=>[c.id,c.answer]));state={...state,boxChoices:choices};
+ state=finishGame(state,'quiz',true);state=finishGame(state,'box',true);state=returnToGame(state,'box');
+ assert.deepEqual(state.boxChoices,choices);assert.equal(state.clues.length,3);assert.equal(state.outcomes.quiz,'assisted');
+ state=unlockBox(state,demoGames,state.boxChoices);assert.equal(state.outcomes.box,'solved');
+ state=returnToGame(state,'box');assert.deepEqual(state.boxChoices,{});assert.equal(state.clues.length,3);assert.equal(earnedRewards(state,demoGames).length,2);
+});
+test('previous-session assisted outcomes can resume even before kept-outcome tracking existed',async()=>{
+ const {returnToGame}=await import('./game-state.ts');const state={...newGameSession(),outcomes:{quiz:'assisted'},keptOutcomes:undefined};
+ const resumed=returnToGame(state,'quiz');assert.equal(resumed.outcomes.quiz,undefined);assert.deepEqual(earnedRewards(resumed,demoGames),['quiz-keepsake']);
+});

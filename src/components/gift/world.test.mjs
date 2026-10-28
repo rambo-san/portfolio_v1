@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {worldRooms,worldFloors,worldColliders,allHearts,activeVideoIds,currentRoomIndex,collisionForProgress,bonusIsUnlocked} from './rooms.ts';
+import {worldItems,worldRooms,worldFloors,worldColliders,allHearts,activeVideoIds,currentRoomIndex,collisionForProgress,bonusIsUnlocked} from './rooms.ts';
 import {moveWithCollision,isWalkable} from './collision.ts';
 test('entrance, five memories and letter room form a continuous zero-heart route',()=>{
   assert.equal(worldRooms.length,7);assert.equal(worldRooms.at(-1).id,'letter');
@@ -25,4 +25,9 @@ test('all hearts unlock bonus door, without gating the zero-heart letter route',
   const blocked=moveWithCollision({x:5,z:-96},{x:8,z:0},worldFloors,collisionForProgress(false));
   const open=moveWithCollision({x:5,z:-96},{x:8,z:0},worldFloors,collisionForProgress(true));
   assert.ok(blocked.x<6);assert.ok(open.x>12);
+});
+
+test('moving discovery painting stays clear of the video, including its opened ornament',()=>{
+ const painting=worldItems.find(item=>item.id==='moving-painting');const video=worldItems.find(item=>item.id==='adventures-video');
+ assert.ok(painting&&video);assert.ok(Math.abs(painting.position[2]-video.position[2])>1.4+.6+.4,'Video half-width + painting swing/ornament clearance must not overlap on the wall');
 });

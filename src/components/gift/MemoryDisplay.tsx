@@ -43,7 +43,7 @@ function Video({url,active}:{url:string;active:boolean}){
     if(active)void video.play().catch(()=>{/* Full-screen viewer offers explicit native play controls. */});else video.pause();
     return()=>video.pause();
   },[texture,active]);
-  return <mesh position={[0,0,.161]}><planeGeometry args={[2.5,1.4]}/><meshBasicMaterial map={texture} color={texture?'#ffffff':'#514354'} toneMapped={false}/></mesh>;
+  return <mesh position={[0,0,.161]}><planeGeometry args={[2.5,1.4]}/><meshBasicMaterial key={texture?.uuid??'video-pending'} map={texture} color={texture?'#ffffff':'#514354'} toneMapped={false}/></mesh>;
 }
 
 export function MemoryDisplay({item,room,highlighted,active,content,media,discovered}:{item:WorldItem;room:WorldRoom;highlighted:boolean;active:boolean;content:GiftContent;media?:PrivateMediaStore;discovered:boolean}){

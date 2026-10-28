@@ -103,7 +103,7 @@ export function activeVideoIds(x:number,z:number,playing:boolean){
 
 // Optional discoveries never alter the main chronological route.
 const secretItems:WorldItem[]=[
-  {id:'moving-painting',roomId:'adventures',kind:'egg',position:[-5.72,1.8,-33],rotY:Math.PI/2,src:'',caption:'Some of the best things are hiding in plain sight. Keep an eye out for little hearts.'},
+  {id:'moving-painting',roomId:'adventures',kind:'egg',position:[-5.72,1.8,-35.5],rotY:Math.PI/2,src:'',caption:'Some of the best things are hiding in plain sight. Keep an eye out for little hearts.'},
   {id:'hidden-plaque',roomId:'looking-ahead',kind:'egg',position:[5.72,1.2,-78],rotY:-Math.PI/2,src:'',caption:'Twenty little hearts. One extra room. The letter is yours either way.'},
   {id:'bonus-door',roomId:'letter',kind:'door',position:[5.9,1.5,-96],rotY:-Math.PI/2,src:'',caption:'An extra little surprise, for the curious.'},
 ];
