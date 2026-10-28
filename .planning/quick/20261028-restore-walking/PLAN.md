@@ -1,0 +1,2 @@
+# Restore walking as the main experience
+User correction: WASD and mobile joystick are the main mechanism. Restore walking by default; hide the photo/game shortcuts and Previous/Next panel inside an explicit Hint button. Keep map and direct exhibit tapping, safe input/collision and private media rules. Verify desktop walking, joystick rendering, hidden-by-default helper panel and Hint actions; type/lint/build checks.
