@@ -5,6 +5,8 @@ import dynamic from 'next/dynamic';
 import { clearInput, createInput, type ExperienceMode } from './controller';
 import { createFootsteps } from './audio';
 import { worldItems,worldRooms,allRooms,allHearts,bonusIsUnlocked,type WorldItem } from './rooms';
+import {newGameSession,type GameSession} from './game-state';
+import type {GameViewId} from './GameViewer';
 import { TouchControls } from './TouchControls';
 import { GiftLoading } from './GiftLoading';
 import { GiftErrorBoundary } from './GiftErrorBoundary';
@@ -13,6 +15,7 @@ import type { PrivateMediaStore } from './private-media';
 
 const GiftScene = dynamic(() => import('./GiftScene'), { ssr: false });
 const MemoryViewer=dynamic(()=>import('./MemoryViewer').then(m=>m.MemoryViewer),{ssr:false});
+const GameViewer=dynamic(()=>import('./GameViewer').then(m=>m.GameViewer),{ssr:false,loading:()=> <section className="gift-dialog" role="dialog" aria-modal="true" aria-label="Opening activity"><p role="status">Opening this little activity…</p><p>Press Escape to return to the gallery.</p></section>});
 const LetterViewer=dynamic(()=>import('./LetterViewer').then(m=>m.LetterViewer),{ssr:false});
 
 const touchSnapshot=()=>matchMedia('(pointer: coarse)').matches;
@@ -23,6 +26,8 @@ const subscribeTouch=(listener:()=>void)=>{
 };
 
 export function GiftExperience({content=demoContent,media,demo=false}:{content?:GiftContent;media?:PrivateMediaStore;demo?:boolean}) {
+  const [gameState,setGameState]=useState<GameSession>(newGameSession);
+  const [gameView,setGameView]=useState<GameViewId|null>(null);
   const [mode,setMode] = useState<ExperienceMode>('loading');
   const modeRef = useRef<ExperienceMode>('loading');
   const input = useRef(createInput());
@@ -61,7 +66,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
     modeRef.current = next; setMode(next);
   },[]);
   const onReady = useCallback(() => { if (modeRef.current === 'loading') transition('entering'); },[transition]);
-  const onNear = useCallback((id:string|null) => {nearRef.current=worldItems.find(item=>item.id===id)??null;setNear(Boolean(id));setNearId(id);},[]);
+  const onNear = useCallback((id:string|null) => {const item=worldItems.find(item=>item.id===id)??null;const available=item&&(!['game','clue'].includes(item.kind)||Boolean(content.games));nearRef.current=available?item:null;setNear(Boolean(available));setNearId(available?id:null);},[content.games]);
   const onRoom=useCallback((index:number)=>{setCurrentRoom(index);setLoadedRooms(previous=>[...new Set([...previous,index,...(index+1<worldRooms.length?[index+1]:[])])]);},[]);
   const onCollect=useCallback((id:string)=>{
     if(collectedRef.current.has(id))return;
@@ -110,7 +115,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
   }
   const inspect = useCallback(() => {
     if (modeRef.current !== 'playing' || !nearRef.current) return;
-    setInspecting(nearRef.current);
+    if(nearRef.current.kind==='game'||nearRef.current.kind==='clue'){setGameView(nearRef.current.id as GameViewId);setInspecting(null);}else{setGameView(null);setInspecting(nearRef.current);}
     if(nearRef.current.kind==='egg')setDiscovered(previous=>[...new Set([...previous,nearRef.current!.id])]);
     transition('inspecting'); document.exitPointerLock?.();
   },[transition]);
@@ -154,16 +159,17 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
     const key = (e: KeyboardEvent) => {
       if(e.code==='Tab' && (modeRef.current==='paused' || modeRef.current==='inspecting')){
         const dialog=surface.current?.querySelector('[role="dialog"]');
-        const focusable=dialog?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
+        const focusable=dialog?.querySelectorAll<HTMLButtonElement>('button:not(:disabled),select:not(:disabled),a[href],input:not(:disabled),[tabindex="0"]');
         if(focusable?.length){
           const first=focusable[0],last=focusable[focusable.length-1];
-          if(e.shiftKey && document.activeElement===first){e.preventDefault();last.focus();}
+          if(!dialog?.contains(document.activeElement)){e.preventDefault();first.focus();}
+          else if(e.shiftKey && document.activeElement===first){e.preventDefault();last.focus();}
           else if(!e.shiftKey && document.activeElement===last){e.preventDefault();first.focus();}
         }
         return;
       }
       if (e.code === 'Escape') {
-        if (modeRef.current === 'inspecting') transition('paused'); else pause();
+        if (modeRef.current === 'inspecting') {setGameView(null);transition('paused');} else pause();
         return;
       }
       if (e.target instanceof HTMLElement && e.target.closest('input,textarea,[contenteditable="true"]')) return;
@@ -242,15 +248,17 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
       <div className={`gift-reticle ${near?'is-near':''}`} aria-hidden="true" />
       <div className="gift-room-label"><span>{currentRoom===0?'STEP INSIDE':currentRoom===7?'A LITTLE EXTRA':currentRoom===6?'JUST FOR YOU':`${currentRoom} / 5 MEMORIES`}</span><p>{content.rooms[allRooms[currentRoom].id]?.title??allRooms[currentRoom].title}</p><small>{content.rooms[allRooms[currentRoom].id]?.dateLabel??allRooms[currentRoom].dateLabel}</small></div>
       {!touchMode && <div className="gift-desktop-hint">W A S D to move <span>·</span> {dragLook?'Drag to look':'Mouse to look'} <span>·</span> Esc to pause</div>}
-      {near && !touchMode && <button className="gift-interact" onClick={inspect}><kbd>E</kbd> Take a closer look</button>}
+      {near && !touchMode && <button className="gift-interact" onClick={inspect}><kbd>E</kbd> {worldItems.find(item=>item.id===nearId)?.caption&&['game','clue'].includes(nearRef.current?.kind??'')?nearRef.current?.caption:'Take a closer look'}</button>}
       {touchMode && <TouchControls input={input} near={near} onInteract={inspect} />}
     </>}
     {mode==='paused' && <div className="gift-overlay"><section className="gift-dialog" role="dialog" aria-modal="true" aria-labelledby="gift-pause-title">
       <p className="gift-kicker">NO HURRY</p><h2 id="gift-pause-title">A little breather.</h2>
       <p>{notice || 'Your world will be right here when you are ready.'}</p>
       <button ref={primaryButton} className="gift-button" onClick={() => enter(dragLook)}>{dragLook?'Continue with drag look':'Back to exploring'} <span aria-hidden="true">↗</span></button>
+      {content.games&&<button className="gift-control-choice" onClick={()=>{setInspecting(null);setGameView('keepsakes');transition('inspecting');}}>Keepsakes & clues</button>}
       <button className="gift-control-choice" onClick={()=>{setForcedTouch(!touchMode);input.current.inputMode=touchMode?'mouse':'touch';}}>{touchMode?'Use mouse controls':'Use touch controls'}</button>
     </section></div>}
+    {mode==='inspecting'&&gameView&&content.games&&<div className="gift-overlay"><GameViewer key={gameView} id={gameView} games={content.games} state={gameState} update={setGameState} media={media} onClose={()=>{setGameView(null);transition('paused');}}/></div>}
     {mode==='inspecting'&&inspecting&&<div className="gift-overlay">
       {inspecting.kind==='letter'||inspecting.kind==='bonus'?<LetterViewer key={inspecting.id} title={inspecting.kind==='bonus'?content.bonus.title:content.letter.title} body={inspecting.kind==='bonus'?content.bonus.body:content.letter.body} signature={inspecting.kind==='bonus'?'':content.letter.signature} onClose={()=>transition('paused')} onComplete={onLetterComplete}/>:inspecting.kind==='egg'||inspecting.kind==='door'?<section className="gift-dialog" role="dialog" aria-modal="true" aria-label="A little discovery"><button autoFocus className="gift-close" onClick={()=>transition('paused')} aria-label="Close discovery">×</button><p className="gift-kicker">A LITTLE DISCOVERY</p><h2>{inspecting.kind==='door'?(unlocked?'The door is open.':'For the curious.'):'You found something.'}</h2><p>{inspecting.kind==='door'?(unlocked?'All twenty hearts. Your extra little surprise is waiting inside.':`Find ${allHearts.length-collected.length} more hearts to open this bonus room. Your letter is waiting in this room, with or without them.`):inspecting.caption}</p></section>:<MemoryViewer item={inspecting} content={content} media={media} onClose={()=>transition('paused')}/>} 
     </div>}

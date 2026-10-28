@@ -39,7 +39,7 @@ export const firstRoom: GiftRoom = {
 export const roomColliders = [...firstRoom.walls, ...firstRoom.obstacles];
 
 export type WorldItem = {
-  id:string; roomId:string; kind:'photo'|'video'|'letter'|'egg'|'door'|'bonus';
+  id:string; roomId:string; kind:'photo'|'video'|'letter'|'egg'|'door'|'bonus'|'game'|'clue';
   position:Vec3; rotY:number; src:string; caption:string;
 };
 export type WorldRoom = GiftRoom & {
@@ -126,3 +126,14 @@ export const allRooms=[...worldRooms,bonusRoom];
 const lockedColliders=[...worldColliders,bonusDoor];
 export function collisionForProgress(unlocked:boolean){return unlocked?worldColliders:lockedColliders;}
 export function bonusIsUnlocked(collected:ReadonlySet<string>){return allHearts.every(h=>collected.has(h.id));}
+
+// Optional activities live beside the chronological route, never across a doorway.
+export const gameItems:WorldItem[]=[
+ {id:'quiz',roomId:'beginning',kind:'game',position:[3.6,1,-14],rotY:0,src:'',caption:'A question of us · optional quiz'},
+ {id:'puzzle',roomId:'adventures',kind:'game',position:[3.6,1,-30],rotY:0,src:'',caption:'Piece by piece · optional photo puzzle'},
+ {id:'box',roomId:'looking-ahead',kind:'game',position:[3.6,1,-78],rotY:0,src:'',caption:'The little keepsake box · optional mystery'},
+ {id:'clue-one',roomId:'beginning',kind:'clue',position:[-5.72,1.5,-17],rotY:Math.PI/2,src:'',caption:'01 · A memory clue'},
+ {id:'clue-two',roomId:'favourite-days',kind:'clue',position:[-5.72,1.5,-49],rotY:Math.PI/2,src:'',caption:'02 · A memory clue'},
+ {id:'clue-three',roomId:'everyday-magic',kind:'clue',position:[5.72,1.5,-65],rotY:-Math.PI/2,src:'',caption:'03 · A memory clue'},
+];
+for(const item of gameItems){worldItems.push(item);worldRooms.find(r=>r.id===item.roomId)?.items.push(item);if(item.kind==='game'){const [x,,z]=item.position;const collider={minX:x-.95,maxX:x+.95,minZ:z-.7,maxZ:z+.7};worldColliders.push(collider);lockedColliders.push(collider);}}
