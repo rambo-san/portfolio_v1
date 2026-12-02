@@ -11,7 +11,7 @@ import {GalleryMap} from './GalleryMap';
 import { TouchControls } from './TouchControls';
 import { GiftLoading } from './GiftLoading';
 import { GiftErrorBoundary } from './GiftErrorBoundary';
-import { demoContent, type GiftContent } from './content';
+import { demoContent, isGameItemActive, type GiftContent } from './content';
 import type { PrivateMediaStore } from './private-media';
 
 const GiftScene = dynamic(() => import('./GiftScene'), { ssr: false });
@@ -76,7 +76,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
   const openMap=useCallback(()=>{setHintsOpen(false);setMapOpen(true);transition('paused');document.exitPointerLock?.();},[transition]);
   const openHints=useCallback(()=>{setMapOpen(false);setHintsOpen(true);transition('paused');},[transition]);
   const onReady = useCallback(() => { if (modeRef.current === 'loading') transition('entering'); },[transition]);
-  const onNear = useCallback((id:string|null) => {const item=worldItems.find(item=>item.id===id)??null;const available=item&&(!['game','clue'].includes(item.kind)||Boolean(content.games));nearRef.current=available?item:null;setNear(Boolean(available));setNearId(available?id:null);},[content.games]);
+  const onNear = useCallback((id:string|null) => {const item=worldItems.find(item=>item.id===id)??null;const available=item&&(!['game','clue'].includes(item.kind)||isGameItemActive(item.id,item.kind,content.games));nearRef.current=available?item:null;setNear(Boolean(available));setNearId(available?id:null);},[content.games]);
   const onRoom=useCallback((index:number)=>{setCurrentRoom(index);setLoadedRooms(previous=>[...new Set([...previous,index,...(index+1<worldRooms.length?[index+1]:[])])]);},[]);
   const onCollect=useCallback((id:string)=>{
     if(collectedRef.current.has(id))return;
@@ -126,7 +126,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
   const openItem=useCallback((id:string)=>{
     if(modeRef.current!=='playing'||performance.now()<ignoreClickUntil.current)return;
     const item=worldItems.find(item=>item.id===id);
-    if(!item||item.roomId!==allRooms[currentRoom].id||(['game','clue'].includes(item.kind)&&!content.games))return;
+    if(!item||item.roomId!==allRooms[currentRoom].id||(['game','clue'].includes(item.kind)&&!isGameItemActive(item.id,item.kind,content.games)))return;
     if(item.kind==='game'||item.kind==='clue'){setGameView(item.id as GameViewId);setInspecting(null);}else{setGameView(null);setInspecting(item);}
     if(item.kind==='egg')setDiscovered(previous=>[...new Set([...previous,item.id])]);
     transition('inspecting');document.exitPointerLock?.();
@@ -142,7 +142,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
     setNear(false);setNearId(null);nearRef.current=null;setInspecting(null);setGameView(null);setMapOpen(false);
     onRoom(roomIndex);enter();
   }
-  const roomItems=allRooms[currentRoom].items.filter(item=>!['egg','door'].includes(item.kind)&&(!['game','clue'].includes(item.kind)||Boolean(content.games)));
+  const roomItems=allRooms[currentRoom].items.filter(item=>!['egg','door'].includes(item.kind)&&(!['game','clue'].includes(item.kind)||isGameItemActive(item.id,item.kind,content.games)));
   const pause = useCallback(() => {
     if (modeRef.current !== 'playing') return;
     transition('paused'); document.exitPointerLock?.();
@@ -271,7 +271,7 @@ export function GiftExperience({content=demoContent,media,demo=false}:{content?:
       <p>Explore at your own pace. Hint has the room shortcuts if you need them.</p>
       <button ref={primaryButton} className="gift-button" onClick={() => enter()}>Back to the gallery <span aria-hidden="true">↗</span></button>
       <button className="gift-control-choice" onClick={openMap}>Map & rooms</button>
-      {content.games&&<button className="gift-control-choice" onClick={()=>{setInspecting(null);setGameView('keepsakes');transition('inspecting');}}>Keepsakes & clues</button>}
+      {content.games&&<button className="gift-control-choice" onClick={()=>{setInspecting(null);setGameView('keepsakes');transition('inspecting');}}>{content.games.clues?.length?'Keepsakes & clues':'Keepsakes'}</button>}
       <details className="gift-more-controls"><summary>More options</summary><label><input type="checkbox" checked={walking} onChange={e=>{clearInput(input.current);setWalking(e.target.checked);}}/> Walk around freely</label><label><input type="checkbox" checked={musicOn} onChange={e=>setMusicOn(e.target.checked)}/> Background music</label>{walking&&<button className="gift-control-choice" onClick={()=>{setForcedTouch(!touchMode);input.current.inputMode=touchMode?'mouse':'touch';}}>{touchMode?'Use mouse controls':'Use touch controls'}</button>}<button className="gift-control-choice" onClick={()=>{input.current.relocate=safeRoomEntry(currentRoom,unlocked);enter();}}>Reset my position</button></details>
     </section></div>}
     {mode==='inspecting'&&gameView&&content.games&&<div className="gift-overlay"><Suspense fallback={<section className="gift-dialog" role="dialog" aria-modal="true" aria-label="Opening activity"><p role="status">Opening this little activity…</p><button autoFocus className="gift-button" onClick={()=>{setGameView(null);transition('paused');}}>Back to the gallery</button></section>}><GameViewer key={gameView} id={gameView} games={content.games} state={gameState} update={setGameState} media={media} onClose={()=>{setGameView(null);enter();}}/></Suspense></div>}

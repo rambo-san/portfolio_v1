@@ -1,4 +1,5 @@
-import type { RectXZ } from './collision';
+import type {GiftGames} from './content';
+import type {RectXZ} from './collision';
 
 export type Vec3 = [number, number, number];
 export type GiftRoom = {
@@ -31,8 +32,8 @@ export const firstRoom: GiftRoom = {
   obstacles: [{ minX: -.62, maxX: .62, minZ: -3.12, maxZ: -1.88 }],
   item: {
     id: 'placeholder-memory', position: [0, 1.5, -2.5],
-    src: '/gift/placeholders/memory-card.svg',
-    caption: 'A memory will go here. For now, a little sunshine.',
+    src: '/resource/gift/1.webp',
+    caption: 'A memory we keep.',
   },
 };
 
@@ -48,14 +49,15 @@ export type WorldRoom = GiftRoom & {
 };
 const specs=[
   ['welcome','The little beginning','Step inside','#c9b6ed','pedestal'],
-  ['beginning','Where it started','Add your first date','#e8c4b8','wall'],
-  ['adventures','Our little adventures','Add a chapter date','#b6d9cb','string'],
-  ['favourite-days','The days we keep','Add a chapter date','#c6d4ed','pedestal'],
-  ['everyday-magic','Everyday magic','Add a chapter date','#e9c6d9','cinema'],
-  ['looking-ahead','More of this, please','Add a chapter date','#e9d59e','cluster'],
+  ['beginning','Where it started','First chapter','#e8c4b8','wall'],
+  ['adventures','Our little adventures','On the road together','#b6d9cb','string'],
+  ['favourite-days','The days we keep','Favourite moments','#c6d4ed','pedestal'],
+  ['everyday-magic','Everyday magic','Little moments','#e9c6d9','cinema'],
+  ['looking-ahead','More of this, please','Looking ahead','#e9d59e','cluster'],
   ['letter','Just for you','The best part is still ahead','#c3c8e8','letter'],
 ] as const;
 
+const photoOffsets=[0,2,4,6,8,10,13];
 export const worldRooms:WorldRoom[]=specs.map(([id,title,dateLabel,wall,style],index)=>{
   const z=-16*index;
   const localWalls:RectXZ[]=[
@@ -69,8 +71,8 @@ export const worldRooms:WorldRoom[]=specs.map(([id,title,dateLabel,wall,style],i
     else localWalls.push({minX:-6,maxX:-1.4,minZ:wallZ-.12,maxZ:wallZ+.12},{minX:1.4,maxX:6,minZ:wallZ-.12,maxZ:wallZ+.12});
   }
   const positions:Vec3[]=style==='pedestal'?[[-2.5,1.6,z-2.5],[3.5,2,z-3]]:style==='cluster'?[[-2.1,2.9,z-2.5],[0,3,z-3],[2.1,2.8,z-2.5]]:[[-3.3,2,z-(style==='wall'||style==='cinema'?5.74:4.8)],[3.3,2,z-(style==='wall'||style==='cinema'?5.74:4.8)]];
-  const items:WorldItem[]=style==='letter'?[{id:'final-letter',roomId:id,kind:'letter',position:[-2.5,1.2,z-2.5],rotY:0,src:'',caption:'A letter, just for you'}]:positions.map((position,i)=>({id:`${id}-${i===0?'photo':i===1?'extra':`extra-${i}`}`,roomId:id,kind:'photo',position,rotY:0,src:`/gift/placeholders/memory-${index%6}.webp`,caption:'A placeholder for a memory you will add.'}));
-  if(style==='cinema'||style==='string')items.push({id:`${id}-video`,roomId:id,kind:'video',position:[-5.7,2,z],rotY:Math.PI/2,src:'/gift/placeholders/little-moments.mp4',caption:'A synthetic preview clip. Your own video will go here.'});
+  const items:WorldItem[]=style==='letter'?[{id:'final-letter',roomId:id,kind:'letter',position:[-2.5,1.2,z-2.5],rotY:0,src:'',caption:'A letter, just for you'}]:positions.map((position,i)=>({id:`${id}-${i===0?'photo':i===1?'extra':`extra-${i}`}`,roomId:id,kind:'photo',position,rotY:0,src:`/resource/gift/${photoOffsets[index]+i+1}.webp`,caption:'A moment worth keeping.'}));
+  if(style==='cinema'||style==='string')items.push({id:`${id}-video`,roomId:id,kind:'video',position:[-5.7,2,z],rotY:Math.PI/2,src:style==='cinema'?'/resource/gift/vid2.mp4':'/resource/gift/vid.mp4',caption:'A little moment in motion.'});
   const hearts=Array.from({length:index===0?2:index===6?3:3},(_,i)=>({id:`${id}-heart-${i}`,position:[i%2===0?-3:3,1.1,z+(i===2?-3:2-i*3)] as Vec3}));
   return {...firstRoom,id,title,theme:{wall,floor:index%2?'#fff2df':'#f4e9d6',accent:index%2?'#cc7268':'#729e88'},index,center:[0,0,z],dateLabel,style,
     walls:localWalls,floors:[{minX:-6,maxX:6,minZ:z-6,maxZ:z+6}],
@@ -124,7 +126,18 @@ worldFloors.push(...bonusRoom.floors,{minX:6,maxX:10,minZ:-97.4,maxZ:-94.6});
 worldColliders.push(...bonusWalls,{minX:6,maxX:10,minZ:-97.65,maxZ:-97.4},{minX:6,maxX:10,minZ:-94.6,maxZ:-94.35});
 export const allRooms=[...worldRooms,bonusRoom];
 const lockedColliders=[...worldColliders,bonusDoor];
-export function collisionForProgress(unlocked:boolean){return unlocked?worldColliders:lockedColliders;}
+const gameColliders=new Map<string,RectXZ>();
+export function collisionForProgress(unlocked:boolean,games?:GiftGames){
+  const base=unlocked?worldColliders:lockedColliders;
+  if(!games)return base;
+  const inactive=new Set<RectXZ>();
+  for(const [id,collider] of gameColliders){
+    if(id==='quiz'&&!games.quiz)inactive.add(collider);
+    else if(id==='puzzle'&&!games.puzzle)inactive.add(collider);
+    else if(id==='box'&&!games.box)inactive.add(collider);
+  }
+  return inactive.size?base.filter(c=>!inactive.has(c)):base;
+}
 export function bonusIsUnlocked(collected:ReadonlySet<string>){return allHearts.every(h=>collected.has(h.id));}
 
 // Optional activities live beside the chronological route, never across a doorway.
@@ -136,7 +149,7 @@ export const gameItems:WorldItem[]=[
  {id:'clue-two',roomId:'favourite-days',kind:'clue',position:[-5.72,1.5,-49],rotY:Math.PI/2,src:'',caption:'02 · A memory clue'},
  {id:'clue-three',roomId:'everyday-magic',kind:'clue',position:[5.72,1.5,-65],rotY:-Math.PI/2,src:'',caption:'03 · A memory clue'},
 ];
-for(const item of gameItems){worldItems.push(item);worldRooms.find(r=>r.id===item.roomId)?.items.push(item);if(item.kind==='game'){const [x,,z]=item.position;const collider={minX:x-.95,maxX:x+.95,minZ:z-.7,maxZ:z+.7};worldColliders.push(collider);lockedColliders.push(collider);}}
+for(const item of gameItems){worldItems.push(item);worldRooms.find(r=>r.id===item.roomId)?.items.push(item);if(item.kind==='game'){const [x,,z]=item.position;const collider={minX:x-.95,maxX:x+.95,minZ:z-.7,maxZ:z+.7};gameColliders.set(item.id,collider);worldColliders.push(collider);lockedColliders.push(collider);}}
 
 export function safeRoomEntry(index:number,unlocked:boolean){
  const safeIndex=Math.max(0,Math.min(unlocked?7:6,Math.floor(Number.isFinite(index)?index:0)));

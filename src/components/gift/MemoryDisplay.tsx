@@ -23,35 +23,54 @@ export function useMemoryUrl(item:WorldItem,content:GiftContent,media?:PrivateMe
   return state?.path===storagePath?state:{url:'',error:false};
 }
 
-function Photo({url}:{url:string}){
-  const texture=useLoader(TextureLoader,url);
-  useEffect(()=>()=>{if(url.startsWith('blob:')){texture.dispose();useLoader.clear(TextureLoader,url);}},[texture,url]);
-  return <mesh position={[0,0,.161]}><planeGeometry args={[1.45,1.81]}/><meshBasicMaterial map={texture} map-colorSpace={SRGBColorSpace}/></mesh>;
+function fitArtwork(aspect:number,video:boolean):[number,number]{
+  if(video){
+    if(aspect<1){const h=1.95;return [Math.max(.95,Math.min(1.6,h*aspect)),h];}
+    const w=2.5;return [w,Math.max(1.2,Math.min(1.8,w/aspect))];
+  }
+  if(aspect>1){const w=2.35;return [w,Math.max(1.05,Math.min(1.85,w/aspect))];}
+  const h=1.81;return [Math.max(.95,Math.min(1.75,h*aspect)),h];
 }
-function Video({url,active}:{url:string;active:boolean}){
+
+function Photo({url,width,height,onAspect}:{url:string;width:number;height:number;onAspect:(aspect:number)=>void}){
+  const texture=useLoader(TextureLoader,url);
+  useEffect(()=>{
+    const image=texture.image as {width?:number;height?:number}|undefined;
+    if(image?.width&&image?.height)onAspect(image.width/image.height);
+  },[texture,onAspect]);
+  useEffect(()=>()=>{if(url.startsWith('blob:')){texture.dispose();useLoader.clear(TextureLoader,url);}},[texture,url]);
+  return <mesh position={[0,0,.161]}><planeGeometry args={[width,height]}/><meshBasicMaterial map={texture} map-colorSpace={SRGBColorSpace}/></mesh>;
+}
+function Video({url,active,width,height,onAspect}:{url:string;active:boolean;width:number;height:number;onAspect:(aspect:number)=>void}){
   const [texture,setTexture]=useState<VideoTexture|null>(null);
   useEffect(()=>{
     // Each display owns its player, even when two items refer to the same clip.
     const video=document.createElement('video');video.muted=true;video.loop=true;video.playsInline=true;video.preload='auto';video.crossOrigin='anonymous';
     const next=new VideoTexture(video);next.colorSpace=SRGBColorSpace;
-    const ready=()=>{next.needsUpdate=true;setTexture(next);};video.addEventListener('loadeddata',ready);video.src=url;video.load();
+    const ready=()=>{
+      if(video.videoWidth&&video.videoHeight)onAspect(video.videoWidth/video.videoHeight);
+      next.needsUpdate=true;setTexture(next);
+    };
+    video.addEventListener('loadeddata',ready);video.src=url;video.load();
     return()=>{video.removeEventListener('loadeddata',ready);video.pause();video.removeAttribute('src');video.load();next.dispose();};
-  },[url]);
+  },[url,onAspect]);
   useEffect(()=>{
     if(!texture)return;
     const video=texture.image as HTMLVideoElement;
     if(active)void video.play().catch(()=>{/* Full-screen viewer offers explicit native play controls. */});else video.pause();
     return()=>video.pause();
   },[texture,active]);
-  return <mesh position={[0,0,.161]}><planeGeometry args={[2.5,1.4]}/><meshBasicMaterial key={texture?.uuid??'video-pending'} map={texture} color={texture?'#ffffff':'#514354'} toneMapped={false}/></mesh>;
+  return <mesh position={[0,0,.161]}><planeGeometry args={[width,height]}/><meshBasicMaterial key={texture?.uuid??'video-pending'} map={texture} color={texture?'#ffffff':'#514354'} toneMapped={false}/></mesh>;
 }
 
 export function MemoryDisplay({item,room,highlighted,active,content,media,discovered}:{item:WorldItem;room:WorldRoom;highlighted:boolean;active:boolean;content:GiftContent;media?:PrivateMediaStore;discovered:boolean}){
   const {url}=useMemoryUrl(item,content,media);
+  const video=item.kind==='video';
+  const [aspect,setAspect]=useState(video?2.5/1.4:1.45/1.81);
+  const [artW,artH]=fitArtwork(aspect,video);
   const materials=useGalleryMaterials();
   const painting=useRef<Group>(null);
   useFrame((_,dt)=>{if(painting.current)painting.current.rotation.y+=(item.rotY+(discovered ? .65 : 0)-painting.current.rotation.y)*(1-Math.exp(-5*dt));});
-  const video=item.kind==='video';
   const standHeight=Math.max(.3,item.position[1]-1.1);
   if(item.kind==='door')return null;
   if(item.kind==='egg')return <group position={item.position} rotation={[0,item.rotY,0]} ref={painting}>
@@ -65,10 +84,10 @@ export function MemoryDisplay({item,room,highlighted,active,content,media,discov
   </group>;
   return <group position={item.position} rotation={[0,item.rotY,room.style==='cluster'?.08:0]}>
     {room.style==='pedestal'&&<mesh position={[0,-item.position[1]+standHeight/2,0]}><boxGeometry args={[1.24,standHeight,1.24]}/><meshStandardMaterial color="#605c53" roughness={.8}/></mesh>}
-    <RoundedBox args={[video?2.8:1.8,video?1.7:2.2,.26]} radius={.035} smoothness={2}><meshStandardMaterial color={highlighted?'#b89c67':'#302a22'} emissive={highlighted?'#9b6227':'#000000'} emissiveIntensity={.15}/></RoundedBox>
-    <mesh position={[0,0,.14]}><boxGeometry args={[video?2.6:1.6,video?1.5:2,.025]}/><meshStandardMaterial color="#e8e0d1" roughness={.9}/></mesh>
-    <mesh position={[0,-(video?.96:1.2),.02]} material={materials.metal}><boxGeometry args={[.55,.1,.025]}/></mesh>
-    {url&&<Suspense fallback={null}>{video?<Video url={url} active={active}/>:<Photo url={url}/>}</Suspense>}
-    {(room.style==='string'||room.style==='cluster')&&<mesh position={[0,1.2,0]}><boxGeometry args={[.025,.8,.025]}/><meshStandardMaterial color="#685a54"/></mesh>}
+    <RoundedBox args={[artW+.35,artH+.39,.26]} radius={.035} smoothness={2}><meshStandardMaterial color={highlighted?'#b89c67':'#302a22'} emissive={highlighted?'#9b6227':'#000000'} emissiveIntensity={.15}/></RoundedBox>
+    <mesh position={[0,0,.14]}><boxGeometry args={[artW+.15,artH+.19,.025]}/><meshStandardMaterial color="#e8e0d1" roughness={.9}/></mesh>
+    <mesh position={[0,-(artH/2+.22),.02]} material={materials.metal}><boxGeometry args={[.55,.1,.025]}/></mesh>
+    {url&&<Suspense fallback={null}>{video?<Video url={url} active={active} width={artW} height={artH} onAspect={setAspect}/>:<Photo url={url} width={artW} height={artH} onAspect={setAspect}/>}</Suspense>}
+    {(room.style==='string'||room.style==='cluster')&&<mesh position={[0,artH/2+.3,0]}><boxGeometry args={[.025,.8,.025]}/><meshStandardMaterial color="#685a54"/></mesh>}
   </group>;
 }

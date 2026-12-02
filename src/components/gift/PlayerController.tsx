@@ -10,7 +10,7 @@ import { worldFloors, nearbyItem, currentRoomIndex, activeVideoIds,collisionForP
 import {lookStep,pointerLookDelta,discardStaleKeys} from './controller';
 import { moveWithCollision, normalizeMovement, simulationDelta } from './collision';
 
-export function PlayerController({ input, playing, onNear, onStep, onRoom, onVideos,collected,unlocked,onCollect,pose,walking }: Pick<SceneProps,'input'|'playing'|'onNear'|'onStep'|'onRoom'|'collected'|'unlocked'|'onCollect'|'pose'|'walking'> & {onVideos:(ids:string[])=>void}) {
+export function PlayerController({ input, playing, onNear, onStep, onRoom, onVideos,collected,unlocked,onCollect,pose,walking,content }: Pick<SceneProps,'input'|'playing'|'onNear'|'onStep'|'onRoom'|'collected'|'unlocked'|'onCollect'|'pose'|'walking'|'content'> & {onVideos:(ids:string[])=>void}) {
   const keys = useRef(new Map<string,number>());
   const motion = useRef({ yaw:0, pitch:0,targetYaw:0,targetPitch:0, distance:0, stepDistance:0, near:null as string|null, reset:0,room:0,videos:'' });
   const reducedMotion = useRef(false);
@@ -94,7 +94,7 @@ export function PlayerController({ input, playing, onNear, onStep, onRoom, onVid
     const blend = 1 - Math.exp(-12*dt);
     control.velocityX += (worldX*speed-control.velocityX)*blend;
     control.velocityZ += (worldZ*speed-control.velocityZ)*blend;
-    const next = moveWithCollision(camera.position,{x:control.velocityX*dt,z:control.velocityZ*dt},worldFloors,collisionForProgress(unlocked));
+    const next = moveWithCollision(camera.position,{x:control.velocityX*dt,z:control.velocityZ*dt},worldFloors,collisionForProgress(unlocked,content.games));
     const travelled = Math.hypot(next.x-camera.position.x,next.z-camera.position.z);
     if(Math.abs(next.x-camera.position.x)<.00001)control.velocityX=0;
     if(Math.abs(next.z-camera.position.z)<.00001)control.velocityZ=0;

@@ -1,7 +1,16 @@
 export type GiftReward={id:string;title:string;body:string;storagePath?:string;demoSrc?:string};
 export type QuizQuestion={id:string;prompt:string;options:string[];answer:number;hint:string;correct:string;wrong:string};
 export type MemoryClue={id:string;title:string;body:string;hint:string;options:string[];answer:number};
-export type GiftGames={quiz:{title:string;questions:QuizQuestion[];rewardId:string};puzzle:{title:string;hint:string;storagePath?:string;demoSrc?:string;rewardId:string};box:{title:string;clueIds:string[];rewardId:string};clues:MemoryClue[];rewards:GiftReward[]};
+export type GiftGames={quiz:{title:string;questions:QuizQuestion[];rewardId:string};puzzle?:{title:string;hint:string;storagePath?:string;demoSrc?:string;rewardId:string};box?:{title:string;clueIds:string[];rewardId:string};clues?:MemoryClue[];rewards:GiftReward[]};
+
+export function isGameItemActive(id:string,kind:string,games?:GiftGames){
+  if(!games)return false;
+  if(id==='quiz')return Boolean(games.quiz);
+  if(id==='puzzle')return Boolean(games.puzzle);
+  if(id==='box')return Boolean(games.box);
+  if(kind==='clue')return Boolean(games.clues?.some(c=>c.id===id));
+  return false;
+}
 export type MemoryContent = { caption: string; storagePath?: string };
 export type GiftContent = {
   recipient: string;
@@ -65,21 +74,35 @@ export function parseGiftGames(raw:unknown,uid:string):GiftGames{
   const text=(v:unknown,max=2000)=>{if(typeof v!=='string'||!v.trim()||v.length>max)throw new Error('Invalid game text.');return v;};
   const id=(v:unknown)=>{const value=text(v,64);if(!/^[a-z0-9-]+$/.test(value)||['__proto__','constructor','prototype'].includes(value))throw new Error('Invalid game ID.');return value;};
   const list=(v:unknown,max:number,min=1)=>{if(!Array.isArray(v)||v.length<min||v.length>max)throw new Error('Invalid game list.');return v;};
-  const options=(v:unknown)=>list(v,4,2).map(v=>text(v,200));
+  const options=(v:unknown)=>list(v,5,2).map(v=>text(v,200));
   const answer=(v:unknown,choices:string[])=>{if(!Number.isInteger(v)||Number(v)<0||Number(v)>=choices.length)throw new Error('Invalid answer.');return Number(v);};
   const unique=<T extends {id:string}>(values:T[])=>{if(new Set(values.map(v=>v.id)).size!==values.length)throw new Error('Duplicate game ID.');return values;};
   const path=(v:unknown)=>v===undefined?{}:{storagePath:assertPrivatePath(text(v,500),uid)};
   const source=object(raw);
   const rewards=unique(list(source.rewards,12).map(v=>{const r=object(v);return {id:id(r.id),title:text(r.title,160),body:text(r.body,5000),...path(r.storagePath)};}));
   const rewardId=(v:unknown)=>{const key=id(v);if(!rewards.some(r=>r.id===key))throw new Error('Missing reward.');return key;};
-  const clues=unique(list(source.clues,3,3).map(v=>{const c=object(v),choices=options(c.options);return{id:id(c.id),title:text(c.title,160),body:text(c.body),hint:text(c.hint),options:choices,answer:answer(c.answer,choices)};}));
-  if(!['clue-one','clue-two','clue-three'].every(key=>clues.some(c=>c.id===key)))throw new Error('Clue IDs must match the three gallery plaques.');
-  const quiz=object(source.quiz),puzzle=object(source.puzzle),box=object(source.box);
+  let clues:MemoryClue[]|undefined;
+  if(source.clues!==undefined){
+    clues=unique(list(source.clues,3,3).map(v=>{const c=object(v),choices=options(c.options);return{id:id(c.id),title:text(c.title,160),body:text(c.body),hint:text(c.hint),options:choices,answer:answer(c.answer,choices)};}));
+    if(!['clue-one','clue-two','clue-three'].every(key=>clues!.some(c=>c.id===key)))throw new Error('Clue IDs must match the three gallery plaques.');
+  }
+  const quiz=object(source.quiz);
   const questions=unique(list(quiz.questions,12).map(v=>{const q=object(v),choices=options(q.options);return {id:id(q.id),prompt:text(q.prompt,500),options:choices,answer:answer(q.answer,choices),hint:text(q.hint),correct:text(q.correct),wrong:text(q.wrong)};}));
-  const clueIds=list(box.clueIds,3,3).map(id);
-  if(new Set(clueIds).size!==3||clueIds.some(key=>!clues.some(c=>c.id===key)))throw new Error('Invalid box clue references.');
-  if(puzzle.storagePath===undefined)throw new Error('A private puzzle photo is required.');
-  return {quiz:{title:text(quiz.title,160),questions,rewardId:rewardId(quiz.rewardId)},puzzle:{title:text(puzzle.title,160),hint:text(puzzle.hint),...path(puzzle.storagePath),rewardId:rewardId(puzzle.rewardId)},box:{title:text(box.title,160),clueIds,rewardId:rewardId(box.rewardId)},clues,rewards};
+  let parsedPuzzle:GiftGames['puzzle'];
+  if(source.puzzle!==undefined){
+    const puzzle=object(source.puzzle);
+    if(puzzle.storagePath===undefined)throw new Error('A private puzzle photo is required.');
+    parsedPuzzle={title:text(puzzle.title,160),hint:text(puzzle.hint),...path(puzzle.storagePath),rewardId:rewardId(puzzle.rewardId)};
+  }
+  let parsedBox:GiftGames['box'];
+  if(source.box!==undefined){
+    if(!clues)throw new Error('Clues are required when the keepsake box is enabled.');
+    const box=object(source.box);
+    const clueIds=list(box.clueIds,3,3).map(id);
+    if(new Set(clueIds).size!==3||clueIds.some(key=>!clues!.some(c=>c.id===key)))throw new Error('Invalid box clue references.');
+    parsedBox={title:text(box.title,160),clueIds,rewardId:rewardId(box.rewardId)};
+  }
+  return {quiz:{title:text(quiz.title,160),questions,rewardId:rewardId(quiz.rewardId)},...(parsedPuzzle?{puzzle:parsedPuzzle}:{}),...(parsedBox?{box:parsedBox}:{}),...(clues?{clues}:{}),rewards};
 }
 
 // Synthetic examples only. Personal stories belong exclusively in the private manifest.
@@ -105,3 +128,22 @@ export const demoGames:GiftGames={
  ]
 };
 demoContent.games=demoGames;
+
+export const giftGames:GiftGames={
+  quiz:{title:'A question of us',rewardId:'quiz-keepsake',questions:[
+    {id:'q-watch',prompt:'The date you gifted the watch to me:',options:['29th nov 2024','30th nov 2024','29th nov 2025','30th nov 2023'],answer:1,hint:'November 2024 — right at the end of the month.',correct:'30th Nov 2024 — still one of my favourite moments.',wrong:'Close! Think back to late November 2024.'},
+    {id:'q-lock',prompt:'My phone lock key:',options:['892174','866818','866817','894174','866018'],answer:1,hint:'Starts with 866.',correct:'866818 — you know me too well.',wrong:'Not quite that one — try again.'},
+    {id:'q-film',prompt:'First film we watched together:',options:['Amaran','Maaran','Pooran','Myran'],answer:0,hint:'Starts with A.',correct:'Amaran — our very first movie together.',wrong:'Wrong one! Think of the first one on the list.'}
+  ]},
+  rewards:[
+    {id:'quiz-keepsake',title:'You know us so well',body:'Every date, every little detail, every first — thank you for remembering these moments with me.'}
+  ]
+};
+
+export const giftContent:GiftContent={
+  recipient:'you',
+  rooms:{},
+  games:giftGames,
+  letter:{title:'Just for you',body:'Happy birthday.\n\nThank you for every little moment we have shared — from our very first movie together to every ordinary day in between.\n\nNo matter how busy things get, you are always my favourite place to come back to. Here is to many more chapters ahead.',signature:'Always yours'},
+  bonus:{title:'You found every heart',body:'Twenty hearts across every corner of this little museum. Thank you for wandering through all of our memories together.'}
+};

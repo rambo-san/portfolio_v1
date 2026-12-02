@@ -66,3 +66,15 @@ test('previous-session assisted outcomes can resume even before kept-outcome tra
  const {returnToGame}=await import('./game-state.ts');const state={...newGameSession(),outcomes:{quiz:'assisted'},keptOutcomes:undefined};
  const resumed=returnToGame(state,'quiz');assert.equal(resumed.outcomes.quiz,undefined);assert.deepEqual(earnedRewards(resumed,demoGames),['quiz-keepsake']);
 });
+test('quiz-only manifests with five options validate and complete cleanly',async()=>{
+ const {giftGames}=await import('./content.ts');
+ const parsed=parseGiftContent({...manifest,games:giftGames},'her');
+ assert.equal(parsed.games.quiz.questions.length,3);
+ assert.equal(parsed.games.quiz.questions[1].options.length,5);
+ assert.equal(parsed.games.puzzle,undefined);
+ assert.equal(parsed.games.box,undefined);
+ let state=newGameSession();
+ for(const q of parsed.games.quiz.questions)state=answerQuiz(state,parsed.games,q.answer);
+ assert.equal(state.outcomes.quiz,'solved');
+ assert.deepEqual(earnedRewards(state,parsed.games),['quiz-keepsake']);
+});

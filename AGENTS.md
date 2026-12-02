@@ -10,7 +10,7 @@ A private, walkable birthday gift for the owner's partner, added to the existing
 ### Constraints
 
 - **Hosting:** Same repository and Vercel project; rewrite `gift.<domain>` to `/gift`, preserve wedding behavior and static/API routes, support previews at `/gift`.
-- **Privacy:** Phase 1 uses only non-personal placeholders from `public/`. At the start of Phase 2, establish backend-verified recipient login, exact-UID Storage rules, bucket CORS, and fixture-based authorization checks. No real personal media is uploaded before those rules are live. Private media uses SDK `getBlob`/`getBytes` after sign-in or an identity-verifying API route; never `getDownloadURL()` token URLs or ordinary portfolio-user access.
+
 - **Mobile:** Touch movement and look in portrait and landscape, including iOS Safari; no dependence on pointer lock for touch devices.
 - **Performance:** Load current media on demand and lazy-prefetch only the next room; keep loaded textures/videos cached. Add room unloading/backtrack reload only if device tests show memory problems. Stop media and clear private references on sign-out/unmount. Max two videos playing, DPR around 1.5-2, no real-time shadows; first load target under about 10 MB before personal media.
 - **Media:** WebP images at max 1024 px side (2048 for selected hero shots); MP4/H.264 clips at 720p and <=15 seconds.

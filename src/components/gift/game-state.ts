@@ -20,13 +20,13 @@ export function swapPuzzle(state:GameSession,a:number,b:number):GameSession{
  const tiles=[...state.tiles];[tiles[a],tiles[b]]=[tiles[b],tiles[a]];const next={...state,tiles};return solvedPuzzle(tiles)?finishGame(next,'puzzle'):next;
 }
 export function discoverClue(state:GameSession,id:string,games:GiftGames):GameSession{
- return !games.clues.some(c=>c.id===id)||state.clues.includes(id)?state:{...state,clues:[...state.clues,id]};
+ return !games.clues?.some(c=>c.id===id)||state.clues.includes(id)?state:{...state,clues:[...state.clues,id]};
 }
 export function unlockBox(state:GameSession,games:GiftGames,choices:Record<string,number>):GameSession{
- if(!games.box.clueIds.every(id=>state.clues.includes(id)&&games.clues.find(c=>c.id===id)?.answer===choices[id]))return state;
+ if(!games.box||!games.clues||!games.box.clueIds.every(id=>state.clues.includes(id)&&games.clues?.find(c=>c.id===id)?.answer===choices[id]))return state;
  return finishGame(state,'box');
 }
-export function earnedRewards(state:GameSession,games:GiftGames){return [...new Set((['quiz','puzzle','box'] as GameId[]).filter(id=>state.outcomes[id]||state.keptOutcomes?.[id]).map(id=>games[id].rewardId))];}
+export function earnedRewards(state:GameSession,games:GiftGames){return [...new Set((['quiz','puzzle','box'] as GameId[]).filter(id=>Boolean(games[id])&&(state.outcomes[id]||state.keptOutcomes?.[id])).map(id=>games[id]!.rewardId))];}
 
 export function keptOutcome(state:GameSession,id:GameId){return state.keptOutcomes?.[id]??state.outcomes[id];}
 export function returnToGame(state:GameSession,id:GameId):GameSession{
